@@ -843,6 +843,7 @@ impl<'a> Builder<'a> {
         let steel = self.bank.mats.steel;
         let steel_d = self.bank.mats.steel_dark;
         let hazard = self.bank.mats.hazard;
+        let rust = self.bank.mats.rust;
 
         // ---- Salty Pelican: sloped thatch canopy and bamboo frame.
         let bx0 = 6.85;

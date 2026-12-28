@@ -89,13 +89,13 @@ jobs:
           name: previews
           path: previews/*.png
 
-      - name: Publish or update the v0.1.0 release
+      - name: Publish or update the v0.2.0 release
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $tag = "v0.1.0"
-          $title = "Wasteland Keys v0.1.0 - Windows vertical slice"
+          $tag = "v0.2.0"
+          $title = "Wasteland Keys v0.2.0 - Windows 3D vertical slice"
           gh release view $tag *> $null
           if ($LASTEXITCODE -ne 0) {
             gh release create $tag WastelandKeys.exe WastelandKeys-win64.zip --title $title --notes-file RELEASE_NOTES.md

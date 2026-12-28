@@ -1,7 +1,12 @@
-WASTELAND KEYS - Windows vertical slice
-=======================================
+WASTELAND KEYS v0.2 - Windows 3D vertical slice
+================================================
 
 A Fallout-inspired first-person slice set on Pelican Cay, Florida Keys, 2287.
+Version 0.2 replaces the flat raycast view with a true 3D world: height-mapped
+terrain, animated Gulf water, solid buildings with roofs and ceilings, a thatch
+bar canopy, motel awning, relay console, 3D palms, wrecked car and shrimp boat,
+pier pilings, radio tower, broken causeway, lamps, shadows, glow, bloom and a
+warm sunset sky with distance haze.
 
 HOW TO PLAY
 -----------
@@ -45,7 +50,7 @@ CREDITS
 -------
 Design, code, procedural art, writing and testing for this slice were produced for
 Wasteland Keys. Built with Rust and macroquad (window, input and GPU presentation only);
-the renderer, UI and game run on a custom software framebuffer.
+the 3D world, renderer, UI and game run on a custom software framebuffer.
 
 Wasteland Keys is an original fan-inspired work. Not affiliated with or endorsed by
 Bethesda Softworks, Obsidian Entertainment, ZeniMax Media, or the authors of nv-rs.

@@ -1,6 +1,6 @@
 [package]
 name = "wasteland-keys"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Wasteland Keys - a Fallout-inspired first-person vertical slice set in a post-apocalyptic Florida Keys."
 license = "MIT"
