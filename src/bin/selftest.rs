@@ -390,9 +390,9 @@ fn screenshots(dir: &PathBuf) {
     g.kills = 0;
     g.shots = 0;
     g.px = 11.0;
-    g.py = 36.6;
+    g.py = 37.0;
     g.yaw = -std::f32::consts::FRAC_PI_2;
-    g.look_up = -0.03;
+    g.look_up = -0.02;
     g.zone = "SALTY PELICAN".to_string();
     g.toasts.clear();
     shot(&mut g, dir, "04_salty_pelican.bmp");
@@ -418,9 +418,9 @@ fn screenshots(dir: &PathBuf) {
     g.mama_met = true;
     g.mode = Mode::Playing;
     g.px = 25.5;
-    g.py = 35.2;
+    g.py = 37.0;
     g.yaw = -std::f32::consts::FRAC_PI_2;
-    g.look_up = 0.045;
+    g.look_up = 0.05;
     g.zone = "CORAL COURT".to_string();
     g.toasts.clear();
     g.toast("NEW AREA: CORAL COURT", wasteland_keys::canvas::SEAFOAM);
@@ -513,9 +513,9 @@ fn screenshots(dir: &PathBuf) {
     g.tube = false;
     g.tube_installed = true;
     g.px = 38.5;
-    g.py = 26.4;
+    g.py = 28.4;
     g.yaw = -std::f32::consts::FRAC_PI_2;
-    g.look_up = 0.03;
+    g.look_up = 0.035;
     g.zone = "THE RED TIDE".to_string();
     g.elapsed = 712.0;
     g.kills = 5;

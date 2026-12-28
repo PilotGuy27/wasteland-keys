@@ -1013,7 +1013,7 @@ impl Game {
             let dx = it.x - self.px;
             let dy = it.y - self.py;
             let dist = (dx * dx + dy * dy).sqrt();
-            if dist > 4.0 {
+            if dist > 4.8 {
                 continue;
             }
             if dist > 0.85 {

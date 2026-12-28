@@ -121,13 +121,13 @@ fn wrap_pi(mut a: f32) -> f32 {
 
 fn sky_gradient(e: f32) -> u32 {
     const STOPS: [(f32, u32); 7] = [
-        (0.00, rgb(240, 158, 102)),
-        (0.055, rgb(250, 182, 112)),
-        (0.14, rgb(226, 118, 112)),
-        (0.28, rgb(136, 74, 122)),
-        (0.48, rgb(62, 48, 104)),
-        (0.74, rgb(24, 32, 78)),
-        (1.00, rgb(10, 18, 48)),
+        (0.00, rgb(244, 164, 104)),
+        (0.10, rgb(255, 186, 112)),
+        (0.24, rgb(232, 116, 106)),
+        (0.42, rgb(140, 76, 124)),
+        (0.62, rgb(66, 50, 108)),
+        (0.84, rgb(28, 34, 82)),
+        (1.00, rgb(12, 20, 52)),
     ];
     if e <= STOPS[0].0 {
         return STOPS[0].1;
@@ -696,7 +696,7 @@ fn draw_sprites(frame: &mut Frame, b: &Basis, world: &World, sprites: &Sprites, 
         let aw = art.w as f32;
         let ah = art.h as f32;
         let fog = (1.0 - (-(depth - 8.0).max(0.0) * 0.026).exp()).clamp(0.0, 0.84);
-        let light = [1.02, 0.93, 0.82];
+        let light = [0.98, 0.96, 0.93];
         let lamp = lamp_warmth(s.x, s.y, ground + s.h * 0.5);
         for px in x0..=x1 {
             let u = (((px as f32 + 0.5 - left) / wp) * aw) as i32;
@@ -726,9 +726,9 @@ fn draw_sprites(frame: &mut Frame, b: &Basis, world: &World, sprites: &Sprites, 
                     g += (0.95 - g) * f;
                     bl += (0.82 - bl) * f;
                 }
-                r += lamp * 0.26;
-                g += lamp * 0.15;
-                bl += lamp * 0.06;
+                r += lamp * 0.16;
+                g += lamp * 0.11;
+                bl += lamp * 0.05;
                 r += (fc[0] - r) * fog;
                 g += (fc[1] - g) * fog;
                 bl += (fc[2] - bl) * fog;
@@ -821,7 +821,7 @@ fn bloom(frame: &mut Frame) {
             let bx = (x / 4).min(bw - 1);
             let s = bright[by * bw + bx];
             let idx = y * frame.w + x;
-            frame.col[idx] = add_col(frame.col[idx], s[0] * 0.62, s[1] * 0.54, s[2] * 0.44);
+            frame.col[idx] = add_col(frame.col[idx], s[0] * 0.46, s[1] * 0.40, s[2] * 0.34);
         }
     }
 }

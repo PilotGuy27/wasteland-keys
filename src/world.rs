@@ -12,7 +12,7 @@ use crate::textures::{
 pub const MAP_W: usize = 48;
 pub const MAP_H: usize = 48;
 
-pub const PLAYER_SPAWN: (f32, f32) = (10.5, 39.8);
+pub const PLAYER_SPAWN: (f32, f32) = (10.5, 41.6);
 pub const PLAYER_START_YAW: f32 = -std::f32::consts::FRAC_PI_2;
 
 #[derive(Clone)]

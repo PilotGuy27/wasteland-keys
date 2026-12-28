@@ -464,13 +464,13 @@ fn light_vertex(world: &World, lamps: &[(f32, f32, f32)], p: [f32; 3], n: [f32; 
     }
     // A little more sky light on upward faces, less on vertical walls.
     let sky = 0.34 + 0.10 * n[2].max(0.0);
-    let mut r = sky * 0.92;
-    let mut g = sky * 1.0;
-    let mut b = sky * 1.18;
-    let s = nd * 0.94 * sun_scale;
+    let mut r = sky * 0.98;
+    let mut g = sky * 1.02;
+    let mut b = sky * 1.14;
+    let s = nd * 0.78 * sun_scale;
     r += s * 1.0;
-    g += s * 0.68;
-    b += s * 0.42;
+    g += s * 0.78;
+    b += s * 0.56;
     for &(lx, ly, lz) in lamps {
         let dx = lx - p[0];
         let dy = ly - p[1];
@@ -479,10 +479,10 @@ fn light_vertex(world: &World, lamps: &[(f32, f32, f32)], p: [f32; 3], n: [f32; 
         if d2 < 70.0 {
             let d = d2.sqrt();
             let atten = (1.0 - d / 8.4).clamp(0.0, 1.0);
-            let k = atten * atten * 1.55 / (1.0 + d2 * 0.16);
+            let k = atten * atten * 0.86 / (1.0 + d2 * 0.18);
             r += k * 1.0;
-            g += k * 0.58;
-            b += k * 0.24;
+            g += k * 0.66;
+            b += k * 0.34;
         }
     }
     [base[0] * r, base[1] * g, base[2] * b]
@@ -515,11 +515,11 @@ impl<'a> Builder<'a> {
     fn add_lamp_glows(&mut self) {
         let lamps = self.lamps.clone();
         for &(x, y, z) in &lamps {
-            self.glows.push(Glow { x, y, z, radius: 1.05, color: rgb(255, 186, 96), strength: 0.70 });
+            self.glows.push(Glow { x, y, z, radius: 0.78, color: rgb(255, 188, 104), strength: 0.42 });
         }
         // Neon signs add a soft coloured bloom of their own.
-        self.glows.push(Glow { x: 11.5, y: 32.0, z: 3.3, radius: 2.3, color: rgb(92, 226, 208), strength: 0.20 });
-        self.glows.push(Glow { x: 25.5, y: 31.0, z: 3.25, radius: 2.2, color: rgb(255, 112, 152), strength: 0.22 });
+        self.glows.push(Glow { x: 11.5, y: 32.0, z: 4.45, radius: 2.3, color: rgb(92, 226, 208), strength: 0.16 });
+        self.glows.push(Glow { x: 25.5, y: 31.0, z: 3.55, radius: 2.2, color: rgb(255, 112, 152), strength: 0.16 });
     }
 
     #[inline]
@@ -1051,17 +1051,18 @@ impl<'a> Builder<'a> {
     }
 
     fn sign_board(&mut self, x: f32, y: f32, z_bottom: f32, w: f32, h: f32, tex: u16, backing: u16) {
-        // Frame box behind the artwork.
+        // Frame box behind the artwork. The readable face sits just south of
+        // the box so the player always sees the sign, never its back panel.
         self.box3(x, y + 0.07, z_bottom - 0.10, z_bottom + h + 0.10, w + 0.22, 0.12, 0.0, backing, [0.82, 0.80, 0.78]);
-        // Two steel uprights down to the roof or ground.
         let z0 = z_bottom - 1.25;
         for sx in [-w * 0.32, w * 0.32] {
-            self.box3(x + sx, y + 0.15, z0, z_bottom + h - 0.05, 0.11, 0.11, 0.0, backing, [0.72, 0.74, 0.74]);
+            self.box3(x + sx, y + 0.13, z0, z_bottom + h - 0.05, 0.11, 0.11, 0.0, backing, [0.72, 0.74, 0.74]);
         }
-        let a = Self::flat_v(x - w * 0.5, y, z_bottom, 0.0, 1.0, [1.0, 1.0, 1.0]);
-        let b = Self::flat_v(x + w * 0.5, y, z_bottom, 1.0, 1.0, [1.0, 1.0, 1.0]);
-        let c = Self::flat_v(x + w * 0.5, y, z_bottom + h, 1.0, 0.0, [1.0, 1.0, 1.0]);
-        let d = Self::flat_v(x - w * 0.5, y, z_bottom + h, 0.0, 0.0, [1.0, 1.0, 1.0]);
+        let ya = y + 0.145;
+        let a = Self::flat_v(x - w * 0.5, ya, z_bottom, 0.0, 1.0, [1.0, 1.0, 1.0]);
+        let b = Self::flat_v(x + w * 0.5, ya, z_bottom, 1.0, 1.0, [1.0, 1.0, 1.0]);
+        let c = Self::flat_v(x + w * 0.5, ya, z_bottom + h, 1.0, 0.0, [1.0, 1.0, 1.0]);
+        let d = Self::flat_v(x - w * 0.5, ya, z_bottom + h, 0.0, 0.0, [1.0, 1.0, 1.0]);
         self.tris.push(Tri { v: [a, b, c], tex, emissive: 0.58, anim: 0, cutout: false });
         self.tris.push(Tri { v: [a, c, d], tex, emissive: 0.58, anim: 0, cutout: false });
     }
