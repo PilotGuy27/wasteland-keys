@@ -93,7 +93,7 @@
   <p class="kicker">Storyboard · Vertical Slice · 2026</p>
   <h1 class="logo">WASTELAND <span>KEYS</span></h1>
   <p class="tag">“The mainland forgot us. The tide never did.”</p>
-  <p class="meta">PELICAN CAY, FLORIDA KEYS · 2287 · FIRST-PERSON ACTION RPG · RUST + CUSTOM SOFTWARE RENDERER · WINDOWS EXE</p>
+  <p class="meta">PELICAN CAY, FLORIDA KEYS · 2287 · FIRST-PERSON 3D ACTION RPG · RUST + CUSTOM 3D SOFTWARE ENGINE · WINDOWS EXE</p>
   <div class="btnrow">
     <a class="btn" href="#panels">Jump to storyboard</a>
     <a class="btn ghost" href="#build">Real in-engine frames</a>
@@ -130,7 +130,7 @@
     <div class="sw"><i style="background:#f1e4c6"></i><span>BONE · #F1E4C6</span></div>
   </div>
   <h3>Presentation rules</h3>
-  <p class="small" style="font-size:14px;color:#e4dac4">Low-resolution 3D rendered at 640×360 and scaled crisp to 1280×720, with bloom-free distance haze, sprite billboards, a warm sunset fog, and a monochrome CRT interface. The HUD is amber on smoked glass; the world is dusk. No photo textures, no stock assets, no borrowed logos.</p>
+  <p class="small" style="font-size:14px;color:#e4dac4">A true 3D world rendered in software at 960×540 and supersampled down to 640×360, with a real perspective camera, depth buffer, textured terrain, animated water, solid buildings, roofs and ceilings, 3D palms and props, sun and lamp lighting, ground shadows, glow, bloom and warm sunset haze. The HUD stays amber on smoked glass; the world is golden hour. No photo textures, no stock assets, no borrowed logos.</p>
 </section>
 
 <section id="panels">
@@ -243,7 +243,7 @@
           <text x="400" y="410" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#f1e4c6" letter-spacing="3">NEW GAME   ·   HOW TO PLAY   ·   QUIT</text>
           <g font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#93a7a4" letter-spacing="1.5">
             <text x="24" y="428">A FALLOUT-INSPIRED VERTICAL SLICE</text>
-            <text x="776" y="428" text-anchor="end">RUST · WINDOWS · V0.1</text>
+            <text x="776" y="428" text-anchor="end">RUST · WINDOWS · V0.2</text>
           </g>
         </svg>
       </div>
@@ -913,17 +913,18 @@
   <h2>From the build — real frames</h2>
   <p class="small" style="font-size:14px;color:#e4dac4">These are not concept panels. Every image below is a 640×360 frame rendered headlessly by the actual Rust build during GitHub Actions, straight from the same framebuffer the EXE uploads to its window. The build’s self-test also drives the real state machine through a full quest run: talking to Mama, the Speech check, looting the lockbox, installing the tube, confirming the evacuation broadcast, killing the Matriarch with T.I.D.E. and reaching the ending. It also checks map reachability, enemy aggro and attacks, manual gunplay and checkpoint restore.</p>
   <div class="shots">
-    <figure><img src="docs/screens/03_arrival.png" alt="Wasteland Keys gameplay: arrival on the pier facing the Salty Pelican"><figcaption><b>Arrival</b>Pelican Cay from the pier: HUD, compass, objective, Sunset sky, Salty Pelican sign and the Coral Carbine.</figcaption></figure>
-    <figure><img src="docs/screens/04_salty_pelican.png" alt="Wasteland Keys gameplay: talking to Mama Marlin at the Salty Pelican"><figcaption><b>The Salty Pelican</b>Mama Marlin behind the bar, neon sign, interaction prompt, HP/AP, magazine and reserve ammo.</figcaption></figure>
-    <figure><img src="docs/screens/05_dialogue.png" alt="Wasteland Keys dialogue with Mama Marlin including a Speech 45 option"><figcaption><b>Dialogue</b>Branching dialogue with the Speech 45 check and a talking-head portrait.</figcaption></figure>
-    <figure><img src="docs/screens/06_coral_court.png" alt="Wasteland Keys gameplay: Coral Court Motel exterior with a Drowned enemy"><figcaption><b>Coral Court</b>The motel front, the neon sign and a Drowned waiting outside the office.</figcaption></figure>
-    <figure><img src="docs/screens/08_tide.png" alt="Wasteland Keys TIDE targeting overlay against a Rustclaw"><figcaption><b>T.I.D.E. targeting</b>Frozen time, body-part hit chances, AP costs and the Rustclaw’s health bar.</figcaption></figure>
+    <figure><img src="docs/screens/03_arrival.png" alt="Wasteland Keys gameplay: arrival on the pier facing the Salty Pelican"><figcaption><b>Arrival</b>Pelican Cay in 3D from the pier: HUD, compass, objective, golden-hour sky, Salty Pelican sign and the Coral Carbine.</figcaption></figure>
+    <figure><img src="docs/screens/03b_sunset_causeway.png" alt="Wasteland Keys gameplay: sunset over the Gulf and the broken causeway"><figcaption><b>The Gulf</b>Sunset over the water, the broken causeway and the island’s western shore — all built from procedural 3D geometry.</figcaption></figure>
+    <figure><img src="docs/screens/04_salty_pelican.png" alt="Wasteland Keys gameplay: talking to Mama Marlin at the Salty Pelican"><figcaption><b>The Salty Pelican</b>Mama Marlin behind the 3D bar, thatch canopy, neon sign, interaction prompt, HP/AP and ammo readouts.</figcaption></figure>
+    <figure><img src="docs/screens/06_coral_court.png" alt="Wasteland Keys gameplay: Coral Court Motel exterior with a Drowned enemy"><figcaption><b>Coral Court</b>The motel front, awning, neon sign, palms and a Drowned waiting outside the office.</figcaption></figure>
+    <figure><img src="docs/screens/08_tide.png" alt="Wasteland Keys TIDE targeting overlay against a Rustclaw"><figcaption><b>T.I.D.E. targeting</b>Frozen time, body-part hit chances, AP costs and the Rustclaw’s health bar over the 3D relay yard.</figcaption></figure>
+    <figure><img src="docs/screens/16_relay_interior.png" alt="Wasteland Keys Sugarloaf Relay interior with the terminal console"><figcaption><b>Inside Sugarloaf Relay</b>Operator console, equipment racks and the working terminal, lit by a ceiling fixture.</figcaption></figure>
     <figure><img src="docs/screens/12_pad_map.png" alt="Wasteland Keys Pelican-Pad 3000 map screen"><figcaption><b>Pelican-Pad — MAP</b>Live island survey, player heading, pulsing objective marker, landmark distances and legend.</figcaption></figure>
     <figure><img src="docs/screens/13_terminal_main.png" alt="Wasteland Keys Sugarloaf Relay terminal"><figcaption><b>Sugarloaf Relay</b>Green-phosphor terminal after the tube is installed: both broadcasts, logs and the manifest.</figcaption></figure>
     <figure><img src="docs/screens/17_boss.png" alt="Wasteland Keys boss fight against the Rustclaw Matriarch"><figcaption><b>The Red Tide</b>The Rustclaw Matriarch rises outside the relay while the broadcast transmits.</figcaption></figure>
     <figure><img src="docs/screens/18_ending_evac.png" alt="Wasteland Keys evacuation ending slide"><figcaption><b>Epilogue</b>Ending slide and run stats for the EVACUATION signal, over the sunset and radio tower.</figcaption></figure>
   </div>
-  <p class="small" style="margin-top:12px">All 21 frames from the latest build are attached to the <a href="https://github.com/PilotGuy27/wasteland-keys/releases/latest">v0.1.0 release</a>. The compiled Windows download is <a href="https://github.com/PilotGuy27/wasteland-keys/releases/latest/download/WastelandKeys.exe">WastelandKeys.exe</a>.</p>
+  <p class="small" style="margin-top:12px">All 22 frames from the latest build are attached to the <a href="https://github.com/PilotGuy27/wasteland-keys/releases/latest">v0.2.0 release</a>. The compiled Windows download is <a href="https://github.com/PilotGuy27/wasteland-keys/releases/latest/download/WastelandKeys.exe">WastelandKeys.exe</a>.</p>
 </section>
 
 <section id="loop">
@@ -952,7 +953,7 @@
   </div>
   <p style="font-size:14px;color:#e4dac4"><strong>Why this slice doesn’t literally rip it:</strong> copying <span class="mono">nv-rs</span> code would put this project under GPL-3.0 and copying New Vegas meshes, textures, sounds, music, or UI would mean redistributing another company’s game assets — not something a clean ZIP you can hand to anyone should do. So we borrowed the <em>design language</em> (first-person exploration, branching dialogue with speech checks, S.P.E.C.I.A.L.-style stats, AP-based assisted targeting, a wrist computer, terminal choices, epilogue slides) and wrote original Rust systems plus original procedural art. <em>Wasteland Keys</em> is a fan-inspired original work, not affiliated with or endorsed by Bethesda Softworks, Obsidian Entertainment, ZeniMax, or the nv-rs authors.</p>
   <h3>Technical shape of the slice</h3>
-  <p class="small" style="font-size:14px;color:#e4dac4">Rust 2021 · <span class="mono">macroquad</span> for the window/input/GPU presentation only · a custom 640×360 software raycasting renderer (textured walls, cast floors and ceilings, sky gradient, billboard sprites, distance fog, z-buffered occlusion) · a custom 5×7 bitmap font and every UI screen · procedural 64×64 textures and hand-built pixel-art sprites · zero external asset files. GitHub Actions builds the Windows release on every push; <span class="mono">wasteland-keys.exe</span> is attached to the latest release.</p>
+  <p class="small" style="font-size:14px;color:#e4dac4">Rust 2021 · <span class="mono">macroquad</span> for the window/input/GPU presentation only · a custom 3D software polygon renderer (perspective camera, near-plane clipping, depth buffer, perspective-correct texture mapping, sun/lamp lighting, animated water, sky, shadows, sprites, glow, bloom, supersampling) · a procedural 3D scene builder for terrain, buildings, roofs, ceilings, props and palms · a custom 5×7 bitmap font and every UI screen · procedural 64×64 textures and hand-built pixel-art sprites · zero external asset files. GitHub Actions builds the Windows release on every push; <span class="mono">WastelandKeys.exe</span> is attached to the latest release.</p>
 </section>
 
 <footer>

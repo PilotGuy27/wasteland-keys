@@ -1,6 +1,6 @@
 # Wasteland Keys
 
-A Fallout-inspired, first-person vertical slice built in Rust, set on Pelican Cay in the Florida Keys, 2287.
+A Fallout-inspired, first-person 3D vertical slice built in Rust, set on Pelican Cay in the Florida Keys, 2287.
 
 **Download for Windows:** [WastelandKeys.exe](https://github.com/PilotGuy27/wasteland-keys/releases/latest/download/WastelandKeys.exe) (single self-contained file) or [WastelandKeys-win64.zip](https://github.com/PilotGuy27/wasteland-keys/releases/latest) (EXE + README). Unzip if needed, then double-click `WastelandKeys.exe`.
 
@@ -10,11 +10,11 @@ A Fallout-inspired, first-person vertical slice built in Rust, set on Pelican Ca
 
 These are actual 640x360 captures rendered by the game build in CI (more in `docs/screens/` and on the release page):
 
-| Arrival | The Salty Pelican | T.I.D.E. targeting |
+| Arrival at the Salty Pelican | Sunset over the causeway | Coral Court |
 | --- | --- | --- |
-| ![Arrival on the pier](docs/screens/03_arrival.png) | ![Mama Marlin at the Salty Pelican](docs/screens/04_salty_pelican.png) | ![TIDE targeting a Rustclaw](docs/screens/08_tide.png) |
-| **Coral Court** | **Pelican-Pad MAP** | **The Red Tide** |
-| ![Coral Court Motel](docs/screens/06_coral_court.png) | ![Pelican-Pad map](docs/screens/12_pad_map.png) | ![Rustclaw Matriarch boss](docs/screens/17_boss.png) |
+| ![Arrival on the pier](docs/screens/03_arrival.png) | ![Sunset and the broken causeway](docs/screens/03b_sunset_causeway.png) | ![Coral Court Motel](docs/screens/06_coral_court.png) |
+| **T.I.D.E. targeting** | **Pelican-Pad MAP** | **The Red Tide** |
+| ![TIDE targeting a Rustclaw](docs/screens/08_tide.png) | ![Pelican-Pad map](docs/screens/12_pad_map.png) | ![Rustclaw Matriarch boss](docs/screens/17_boss.png) |
 
 ## What this is
 
@@ -24,8 +24,9 @@ You are a Wreckrunner who steps off the pier at Pelican Cay. Mama Marlin needs t
 
 The slice is designed to be finished in 15-20 minutes and includes:
 
-- **First-person exploration** through a 48x48 tile island: the Salty Pelican tiki bar, the old road, the Coral Court Motel, Sugarloaf Relay and the pier.
-- **A custom software renderer** (640x360, scaled crisply to the window): textured raycast walls, cast floors and ceilings, animated sea, a procedural sunset sky, z-buffered billboard sprites, distance fog.
+- **First-person 3D exploration** through a 48x48 tile island: the Salty Pelican tiki bar, the old road, the Coral Court Motel, Sugarloaf Relay and the pier.
+- **A real 3D world in software:** a perspective camera with near-plane clipping, depth buffer and perspective-correct textured triangles; height-mapped shoreline and road, an animated Gulf water plane, solid buildings with roofs and ceilings, a sloped thatch canopy, motel awning and relay console, plus palms, pier pilings, lamps, buoys, a rusted car, a wrecked shrimp boat, a broken causeway and a full radio tower.
+- **Golden-hour atmosphere:** sun and sky bounce lighting, lamp pools, contact and sun-stretched shadows, emissive neon signs, additive glows, bloom, distance haze, a warm/cool grade and 1.5x supersampling down to the 640x360 HUD framebuffer.
 - **Branching dialogue** with Mama Marlin, including a Speech 45 check worth two Stimpaks and an early warning about the barge.
 - **Loot containers** (beach cooler, motel lockbox, relay footlocker) with a take-all/loot window, ammo, caps, Stimpaks, the vacuum tube and the Old Salt manifest.
 - **Real-time gunplay** with the Coral Carbine: 12-round magazines, reloads, hitscan aiming, recoil, damage floaters, kills and drops.
@@ -65,9 +66,9 @@ Headless self-test and screenshot renderer:
 cargo run --release --bin selftest -- screenshots
 ```
 
-The self-test drives the real game state machine and checks map reachability, the dialogue/Speech/quest flow, lockbox loot, terminal install + broadcast, T.I.D.E. boss kill and ending, enemy aggro/attacks, manual shooting and checkpoint restore. It also writes 21 BMP previews rendered by the actual game.
+The self-test drives the real game state machine and checks map reachability, the dialogue/Speech/quest flow, prompt priority, lockbox loot, terminal install + broadcast, T.I.D.E. boss kill and ending, enemy aggro/attacks, manual shooting, checkpoint restore and the generated 3D scene mesh. It also writes 22 BMP previews rendered by the actual game.
 
-Windows builds, previews and the GitHub release are produced by GitHub Actions on every push to `main` (see `.github/workflows/windows.yml`). The only Rust dependency is `macroquad`, used for the window, input, and presenting the framebuffer; the renderer, UI, font, textures, sprites and game logic are original code in this repository.
+Windows builds, previews and the GitHub release are produced by GitHub Actions on every push to `main` (see `.github/workflows/windows.yml`). The only Rust dependency is `macroquad`, used for the window, input, and presenting the framebuffer; the 3D scene builder, polygon renderer, UI, font, textures, sprites and game logic are original code in this repository.
 
 ## Project layout
 
@@ -75,7 +76,8 @@ Windows builds, previews and the GitHub release are produced by GitHub Actions o
 | --- | --- |
 | `src/main.rs` | Desktop window loop: macroquad input mapping, pointer capture, framebuffer upload. |
 | `src/game.rs` | All simulation: modes, player, combat, T.I.D.E., AI/pathfinding, dialogue, loot, terminal, Pad, checkpoints, endings. |
-| `src/render.rs` | Software raycasting renderer. |
+| `src/render.rs` | Software 3D polygon renderer: camera, clipping, z-buffered textured triangles, sky, water glitter, shadows, sprites, glow, bloom and grade. |
+| `src/scene.rs` | Procedural 3D scene builder: terrain, water, buildings, ceilings, canopy, props, palms, tower, wrecks and lighting. |
 | `src/ui.rs` | Every screen: title, intro, HUD, T.I.D.E., dialogue, loot, terminal, Pelican-Pad, pause, death, endings. |
 | `src/world.rs` | Island map, textures layout, props, interactables, containers, enemy spawns, map queries. |
 | `src/textures.rs` | Procedural 64x64 wall/floor/ceiling textures. |

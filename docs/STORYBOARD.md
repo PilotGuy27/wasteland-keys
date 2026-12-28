@@ -27,7 +27,7 @@ Three landmarks define the slice:
 
 **Palette:** petrol sea `#0E3B41` - sea glass `#2A8C82` - seafoam `#86D6C5` - Pip amber `#FFB347` - coral `#E2654A` - neon pink `#FF7D9C` - dusk violet `#6C5A8F` - bone `#F1E4C6`.
 
-**Presentation rules:** 640x360 software framebuffer scaled nearest-neighbour to a 1280x720 window; 5x7 bitmap font, upper-case terminal typography; amber-on-smoked-glass HUD; green phosphor terminal; scanlines and vignette on computer screens; every texture, sprite and sign generated in code at startup.
+**Presentation rules:** a real 3D world rasterised in software at 960x540, supersampled down to a 640x360 framebuffer and scaled crisply to a 1280x720 window; 5x7 bitmap font, upper-case terminal typography; amber-on-smoked-glass HUD; green phosphor terminal; scanlines and vignette on computer screens rather than on the 3D view; every texture, mesh, sprite and sign generated in code at startup.
 
 ## Beat sheet
 
@@ -83,9 +83,11 @@ So the slice copies the *feel*: first-person exploration, branching speech-check
 ## Technical summary
 
 - Rust 2021, one dependency (`macroquad`) solely for the window, input and presenting the framebuffer.
-- Custom 640x360 software renderer: DDA raycast walls, floor casting, interior ceiling planes, animated sea, gradient/cloud/sun sky, distance fog, z-buffered billboard sprites sorted far-to-near.
-- All art procedural: 7 wall textures, 7 floor textures, 2 ceilings, 22 billboard sprites, signs with bitmap text, and the first-person weapon.
-- All audio is intentionally absent in v0.1; the slice is designed to be complete and readable without it.
-- GitHub Actions builds `wasteland-keys.exe`, runs the headless self-test, renders 21 real screenshots, packages `WastelandKeys-win64.zip`, and publishes it to the `v0.1.0` release.
+- Custom software 3D renderer at 960x540: perspective camera with real pitch, near-plane clipping, depth buffer, perspective-correct texture mapping with bilinear filtering, per-vertex sun and lamp lighting, an animated procedural sunset sky, a moving Gulf water plane with sun-path glitter, contact and sun-cast ground shadows, depth-tested billboard characters, additive lamp and sign glow, bloom, distance haze, a warm/cool grade, and a 1.5x supersample downsample into the 640x360 UI framebuffer.
+- Procedural 3D scene generated at startup from the collision map: height-mapped shoreline and road, solid wall blocks with roof caps, interior ceilings, sloped thatch bar canopy, motel awning and neon lip, relay console and equipment racks, 3D palms with alpha-cutout fronds, pier pilings and rails, crates, barrels, buoys, lamps, a rusted car, a shrimp-boat wreck, a broken causeway with rebar and a lattice radio tower.
+- All art procedural: 7 wall textures, 7 floor textures, 2 ceilings, extra material maps, 22 billboard sprites, signs with bitmap text, and the first-person weapon.
+- The headless self-test covers map reachability, the quest flow, prompt priority, 3D scene generation, all combat paths, checkpoint restore and 22 real in-engine captures, including a sunset-and-causeway vista.
+- All audio is intentionally absent in v0.2; the slice is designed to be complete and readable without it.
+- GitHub Actions builds `wasteland-keys.exe`, runs the headless self-test, renders 22 real screenshots, packages `WastelandKeys-win64.zip`, and publishes it to the `v0.2.0` release.
 
 *Wasteland Keys is an original fan-inspired work. Fallout and Fallout: New Vegas are trademarks of their respective owners. Not affiliated with or endorsed by Bethesda Softworks, Obsidian Entertainment, ZeniMax Media, or the nv-rs authors.*
