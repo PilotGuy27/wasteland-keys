@@ -745,7 +745,7 @@ fn draw_sprites(frame: &mut Frame, b: &Basis, world: &World, sprites: &Sprites, 
 
 fn lamp_warmth(x: f32, y: f32, z: f32) -> f32 {
     let sites = [(11.0f32, 33.5f32), (24.5, 30.5), (38.5, 13.0), (10.5, 41.0)];
-    let mut k = 0.0;
+    let mut k: f32 = 0.0;
     for (sx, sy) in sites {
         let dx = x - sx;
         let dy = y - sy;

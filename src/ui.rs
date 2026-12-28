@@ -8,7 +8,7 @@ use crate::canvas::{
 };
 use crate::game::{fmt_time, Game, Mode, Stage, TermPage, AP_MAX, MAG_CAP};
 use crate::render::{
-    focal_px, project_point, project_world, render_scene, CameraView, FOG_COLOR,
+    focal_px, project_world, render_scene, CameraView, FOG_COLOR,
 };
 use crate::scene;
 use crate::sprites::{SpriteDraw, Spr};

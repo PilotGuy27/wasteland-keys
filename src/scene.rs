@@ -6,14 +6,14 @@
 //! pier pilings, palms, lamps, a radio tower, wrecks and set dressing. Every
 //! mesh is generated at startup from the same map, so there are no model files.
 
-use crate::canvas::{alpha, blue, green, mix, red, rgb, rgba, shade, Canvas};
+use crate::canvas::{mix, rgb, rgba, shade, Canvas};
 use crate::sprites::{Spr, Sprites};
 use crate::textures::{
     self, vnoise, Textures, FLOOR_ASPHALT, FLOOR_BOARDWALK, FLOOR_GRASS, FLOOR_METAL, FLOOR_SAND,
     FLOOR_TILE, FLOOR_WATER, TEX, WALL_BAMBOO, WALL_CLAPBOARD, WALL_CONCRETE, WALL_CORRUGATED,
     WALL_MOTEL_WINDOW, WALL_RELAY, WALL_STUCCO,
 };
-use crate::world::{cell_index, World, MAP_H, MAP_W};
+use crate::world::{World, MAP_H, MAP_W};
 
 pub const EYE_HEIGHT: f32 = 1.68;
 const SUN_AZ: f32 = -2.02;
@@ -180,7 +180,7 @@ fn material(base: u32, seed: u32, kind: u32) -> Canvas {
                     if vnoise(x as f32 * 0.09, y as f32 * 0.09, seed + 3) > 0.63 {
                         col = mix(col, rgb(146, 78, 42), 0.38);
                     }
-                    if hash(x, y, seed + 5) > 0.985 {
+                    if hash(x as i32, y as i32, seed + 5) > 0.985 {
                         col = rgb(194, 178, 138);
                     }
                 }
@@ -224,7 +224,7 @@ fn material(base: u32, seed: u32, kind: u32) -> Canvas {
                     }
                     let rx = x % 32;
                     let ry = y % 32;
-                    if ((rx == 5 || rx == 27) && (ry == 5 || ry == 27)) {
+                    if (rx == 5 || rx == 27) && (ry == 5 || ry == 27) {
                         col = shade(col, 0.58);
                     }
                 }
@@ -232,7 +232,7 @@ fn material(base: u32, seed: u32, kind: u32) -> Canvas {
                     // Rust: scaly patches and dark pits.
                     let p = vnoise(x as f32 * 0.11, y as f32 * 0.11, seed + 2);
                     col = mix(col, rgb(188, 106, 54), (p * 0.55).clamp(0.0, 0.55));
-                    if hash(x, y, seed + 8) > 0.972 {
+                    if hash(x as i32, y as i32, seed + 8) > 0.972 {
                         col = shade(col, 0.5);
                     }
                 }
@@ -513,7 +513,8 @@ impl<'a> Builder<'a> {
     }
 
     fn add_lamp_glows(&mut self) {
-        for &(x, y, z) in &self.lamps {
+        let lamps = self.lamps.clone();
+        for &(x, y, z) in &lamps {
             self.glows.push(Glow { x, y, z, radius: 1.05, color: rgb(255, 186, 96), strength: 0.70 });
         }
         // Neon signs add a soft coloured bloom of their own.
@@ -931,9 +932,9 @@ impl<'a> Builder<'a> {
             let c = [37.45 + 0.12, 10.3 + 0.12, 5.4];
             let p0 = [c[0] + a0.cos() * r * 0.42, c[1] + 0.24, c[2] + a0.sin() * r];
             let p1 = [c[0] + a1.cos() * r * 0.42, c[1] + 0.24, c[2] + a1.sin() * r];
-            let a = self.flat_v(c[0] - 0.16, c[1], c[2], 0.5, 0.5, [0.82, 0.86, 0.86]);
-            let b = self.flat_v(p0[0], p0[1], p0[2], 0.5 + a0.cos() * 0.5, 0.5 + a0.sin() * 0.5, [0.68, 0.76, 0.78]);
-            let cc = self.flat_v(p1[0], p1[1], p1[2], 0.5 + a1.cos() * 0.5, 0.5 + a1.sin() * 0.5, [0.68, 0.76, 0.78]);
+            let a = Self::flat_v(c[0] - 0.16, c[1], c[2], 0.5, 0.5, [0.82, 0.86, 0.86]);
+            let b = Self::flat_v(p0[0], p0[1], p0[2], 0.5 + a0.cos() * 0.5, 0.5 + a0.sin() * 0.5, [0.68, 0.76, 0.78]);
+            let cc = Self::flat_v(p1[0], p1[1], p1[2], 0.5 + a1.cos() * 0.5, 0.5 + a1.sin() * 0.5, [0.68, 0.76, 0.78]);
             self.tris.push(Tri { v: [a, b, cc], tex: steel, emissive: 0.0, anim: 0, cutout: false });
         }
         // Hazard-striped bollards outside the relay door.
@@ -1098,7 +1099,8 @@ impl<'a> Builder<'a> {
         let steel = self.bank.mats.steel_dark;
         let amber = self.bank.mats.neon_amber;
         let lamp_tint = [1.7, 1.25, 0.72];
-        for &(x, y, z) in &self.lamps {
+        let lamps = self.lamps.clone();
+        for &(x, y, z) in &lamps {
             let f = self.world.floor_at(x.floor() as i32, y.floor() as i32);
             if f == FLOOR_TILE || f == FLOOR_METAL {
                 // Ceiling fixture.
@@ -1285,9 +1287,9 @@ impl<'a> Builder<'a> {
             let hc = [cx + axis[0] * width * 0.5 * side, cy + axis[1] * width * 0.5 * side, cz];
             for i in 0..sides {
                 let j = (i + 1) % sides;
-                let v0 = self.flat_v(hc[0], hc[1], hc[2], 0.5, 0.5, [0.36, 0.34, 0.32]);
-                let v1 = self.flat_v(ring[i][0], ring[i][1], ring[i][2], 0.5, 0.5, [0.26, 0.24, 0.24]);
-                let v2 = self.flat_v(ring[j][0], ring[j][1], ring[j][2], 0.5, 0.5, [0.26, 0.24, 0.24]);
+                let v0 = Self::flat_v(hc[0], hc[1], hc[2], 0.5, 0.5, [0.36, 0.34, 0.32]);
+                let v1 = Self::flat_v(ring[i][0], ring[i][1], ring[i][2], 0.5, 0.5, [0.26, 0.24, 0.24]);
+                let v2 = Self::flat_v(ring[j][0], ring[j][1], ring[j][2], 0.5, 0.5, [0.26, 0.24, 0.24]);
                 self.tris.push(Tri { v: [v0, v1, v2], tex, emissive: 0.0, anim: 0, cutout: false });
             }
         }
@@ -1352,7 +1354,7 @@ impl<'a> Builder<'a> {
         self.tube(tf(-0.95, 0.0, 2.9), tf(1.35, 0.35, 2.25), 0.045, 0.035, 5, wood_d, [0.86, 0.82, 0.78]);
         self.tube(tf(-0.95, 0.0, 3.6), tf(-2.45, 0.0, 2.35), 0.04, 0.03, 5, wood_d, [0.84, 0.80, 0.76]);
         // A tattered net and some crates on deck.
-        self.obb(&tf, 0.35, 1.05, -0.48, 0.48, 1.08, 1.52, wood, [0.88, 0.82, 0.76]);
+        self.obb(&tf, 0.35, 1.05, -0.48, 0.48, 1.08, 1.52, deck, [0.88, 0.82, 0.76]);
         self.obb(&tf, 1.25, 1.75, -0.35, 0.35, 1.08, 1.38, wood_d, [0.82, 0.76, 0.70]);
         self.shadow_ellipse(x, y, z + 0.03, 3.0, 1.5, 0.46);
     }
