@@ -387,10 +387,10 @@ fn screenshots(dir: &PathBuf) {
     // 3b. Sunset over the Gulf, the broken causeway and the open water.
     let mut g = Game::new();
     g.mode = Mode::Playing;
-    g.px = 7.4;
-    g.py = 23.2;
-    g.yaw = -2.02;
-    g.look_up = 0.045;
+    g.px = 8.8;
+    g.py = 25.8;
+    g.yaw = -2.32;
+    g.look_up = 0.04;
     g.time = 8.0;
     g.hp = 100.0;
     g.ap = 10.0;
@@ -410,7 +410,7 @@ fn screenshots(dir: &PathBuf) {
     g.px = 11.8;
     g.py = 36.9;
     g.yaw = (32.62f32 - 36.9).atan2(11.0 - 11.8);
-    g.look_up = -0.03;
+    g.look_up = 0.0;
     g.zone = "SALTY PELICAN".to_string();
     g.toasts.clear();
     shot(&mut g, dir, "04_salty_pelican.bmp");

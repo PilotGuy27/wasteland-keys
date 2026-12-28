@@ -885,9 +885,10 @@ impl<'a> Builder<'a> {
         for px in [8.4, 10.1, 12.0, 13.8] {
             self.box3(px, 32.75, back_z - 0.38, back_z - 0.24, 0.09, 3.6, 0.0, wood_d, [0.8, 0.74, 0.68]);
         }
-        // Bar counter under the canopy.
-        self.box3(11.2, 33.35, 0.34, 1.42, 4.8, 0.62, 0.0, wood, [0.88, 0.80, 0.72]);
-        self.box3(11.2, 33.28, 1.42, 1.50, 5.05, 0.82, 0.0, wood_d, [0.96, 0.86, 0.74]);
+        // Bar counter under the canopy. Kept low enough that Mama Marlin is
+        // clearly visible from the customer side of the bar.
+        self.box3(11.2, 33.35, 0.34, 0.98, 4.8, 0.62, 0.0, wood, [0.88, 0.80, 0.72]);
+        self.box3(11.2, 33.28, 0.98, 1.06, 5.05, 0.82, 0.0, wood_d, [0.96, 0.86, 0.74]);
         self.shadow_ellipse(11.2, 33.45, 0.36, 2.8, 0.72, 0.42);
 
         // ---- Coral Court Motel: flat awning with posts and a neon lip.
