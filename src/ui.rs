@@ -891,11 +891,12 @@ fn draw_dead(c: &mut Canvas, game: &Game) {
 fn draw_ending_backdrop(c: &mut Canvas, time: f32) {
     let w = SCREEN_W;
     let h = SCREEN_H;
-    let horizon = 226;
+    let horizon: i32 = 226;
     // Sky and sea bands.
     for y in 0..h {
-        let col = if y < horizon {
-            let t = y as f32 / horizon as f32;
+        let yi = y as i32;
+        let col = if yi < horizon {
+            let t = yi as f32 / horizon as f32;
             let top = rgb(9, 13, 34);
             let mid = rgb(72, 44, 88);
             let low = rgb(204, 102, 84);
@@ -905,14 +906,14 @@ fn draw_ending_backdrop(c: &mut Canvas, time: f32) {
                 mix(mid, low, (t - 0.55) / 0.30)
             }
         } else {
-            let t = (y - horizon) as f32 / (h - horizon) as f32;
+            let t = (yi - horizon) as f32 / (h as i32 - horizon) as f32;
             if t < 0.16 {
                 mix(FOG_COLOR, rgb(44, 72, 86), t / 0.16)
             } else {
                 mix(rgb(44, 72, 86), rgb(7, 22, 28), (t - 0.16) / 0.84)
             }
         };
-        c.hline(0, y as i32, w as i32, col);
+        c.hline(0, yi, w as i32, col);
     }
     // Low sun.
     c.circle(492.0, 190.0, 74.0, rgba(255, 168, 100, 26));
@@ -1050,7 +1051,7 @@ fn draw_terminal(c: &mut Canvas, game: &Game, page: TermPage, sel: usize) {
     c.hline(30, 46, 580, mid);
 
     let mut y: i32 = 56;
-    let mut options_start: i32;
+    let options_start: i32;
 
     if page == TermPage::Main {
         let (s1, s2, body): (String, String, Vec<String>) = if game.tube_installed {

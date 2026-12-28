@@ -726,7 +726,6 @@ fn terminal() -> Canvas {
     let dark = rgb(8, 20, 20);
     let steel = rgb(34, 60, 62);
     let steel_l = rgb(64, 96, 94);
-    let green = rgb(94, 246, 150);
     // CRT halo.
     c.rect(6, 4, 52, 38, rgba(60, 200, 128, 26));
     c.rect(10, 8, 44, 38, dark);
@@ -970,8 +969,6 @@ fn rusted_car() -> Canvas {
     let dark = rgb(12, 18, 18);
     let paint = rgb(52, 104, 98);
     let paint_l = rgb(84, 140, 128);
-    let rust = rgb(134, 70, 40);
-    let rust_l = rgb(176, 100, 58);
     // Ground shadow.
     c.ellipse(66.0, 68.0, 58.0, 5.0, rgba(8, 12, 12, 170));
     // Wheels (one is mostly gone).
@@ -1033,7 +1030,6 @@ fn wreck_boat() -> Canvas {
     let dark = rgb(10, 20, 20);
     let hull = rgb(46, 104, 100);
     let hull_l = rgb(86, 144, 132);
-    let rust = rgb(130, 66, 38);
     let cream = rgb(216, 202, 166);
     // Shadow and sand mound.
     c.ellipse(84.0, 90.0, 70.0, 8.0, rgba(8, 14, 14, 160));
