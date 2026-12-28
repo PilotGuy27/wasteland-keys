@@ -402,18 +402,32 @@ fn screenshots(dir: &PathBuf) {
     g.mode = Mode::Dialogue { node: 1, sel: 1 };
     shot(&mut g, dir, "05_dialogue.bmp");
 
-    // 6. Coral Court exterior.
+    // 6. Coral Court exterior, seen from the front road while searching for the tube.
     let mut g = Game::new();
+    setup_midgame_visual(&mut g);
+    g.stage = Stage::FindTube;
+    g.tube = false;
+    g.tube_installed = false;
+    g.has_manifest = false;
+    g.knows_manifest = true;
+    g.speech_done = true;
+    g.mama_met = true;
     g.mode = Mode::Playing;
-    g.px = 24.5;
-    g.py = 33.2;
-    g.yaw = -std::f32::consts::FRAC_PI_2;
-    g.look_up = 0.05;
+    g.px = 22.4;
+    g.py = 35.0;
+    g.yaw = (31.08f32 - 35.0).atan2(25.5 - 22.4);
+    g.look_up = 0.06;
     g.zone = "CORAL COURT".to_string();
+    g.toasts.clear();
     g.toast("NEW AREA: CORAL COURT", wasteland_keys::canvas::SEAFOAM);
     if let Some(e) = g.enemies.get_mut(1) {
-        e.x = 27.2;
-        e.y = 32.9;
+        e.alive = true;
+        e.active = true;
+        e.aggro = false;
+        e.dead_timer = 0.0;
+        e.hp = e.max_hp;
+        e.x = 23.5;
+        e.y = 32.4;
     }
     shot(&mut g, dir, "06_coral_court.bmp");
 

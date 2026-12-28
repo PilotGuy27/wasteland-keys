@@ -4,11 +4,11 @@ A Fallout-inspired first-person vertical slice set on Pelican Cay in the Florida
 
 ## Download and play
 
-1. Download `WastelandKeys-win64.zip` from this release.
-2. Unzip it anywhere you like.
-3. Double-click `WastelandKeys.exe`.
+**Fastest:** download `WastelandKeys.exe` and double-click it. That single file is the whole game.
 
-Windows 10 or 11 (64-bit) is required. No installer, no runtime, no game files needed. The EXE is self-contained.
+**Or:** download `WastelandKeys-win64.zip`, unzip it, and double-click `WastelandKeys.exe` (the ZIP also contains a README with controls and a walkthrough).
+
+Windows 10 or 11 (64-bit) is required. No installer, no runtime, no game files needed. The EXE is self-contained and makes no network connections.
 
 ## Controls
 

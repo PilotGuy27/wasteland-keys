@@ -241,7 +241,7 @@ impl World {
         // --- Static billboards and scenery.
         let mut statics: Vec<StaticSprite> = Vec::new();
         // Signs.
-        statics.push(StaticSprite { spr: Spr::SignPelican, x: 11.5, y: 32.07, w: 1.86, h: 0.82, z: 0.40 });
+        statics.push(StaticSprite { spr: Spr::SignPelican, x: 11.5, y: 32.07, w: 1.86, h: 0.82, z: 0.66 });
         statics.push(StaticSprite { spr: Spr::SignMotel, x: 25.5, y: 31.08, w: 1.76, h: 0.83, z: 0.44 });
         statics.push(StaticSprite { spr: Spr::SignRelay, x: 38.5, y: 15.07, w: 2.04, h: 0.50, z: 0.52 });
         // Radio tower behind the relay, the distant causeway, the wrecked shrimp boat.

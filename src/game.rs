@@ -1539,7 +1539,7 @@ impl Game {
                 )];
                 if !self.knows_manifest {
                     opts.push(opt(
-                        "[SPEECH 45] You've got the look of someone hiding a spare tube - and a secret.",
+                        "[SPEECH 45] You look like someone hiding a spare tube and a secret.",
                         DialAct::Speech,
                         true,
                     ));
@@ -1977,14 +1977,15 @@ impl Game {
     // ------------------------------------------------------------- attract cam
 
     pub fn attract_camera(&self) -> CameraView {
-        // A slow push-pull along the pier, looking up toward the Salty Pelican.
-        let sway = (self.time * 0.11).sin();
+        // A slow push-pull along the pier. The yaw keeps the Salty Pelican and
+        // its sign in the right half of the frame, clear of the title panel.
+        let sway = (self.time * 0.06).sin();
         let drift = (self.time * 0.07).cos();
         CameraView::new(
-            10.5 + drift * 0.35,
-            39.6 - sway * 2.4,
-            PLAYER_START_YAW + 0.05 + (self.time * 0.05).sin() * 0.035,
-            0.03 + (self.time * 0.09).sin() * 0.015,
+            10.5 + drift * 0.3,
+            42.4 + sway * 0.7,
+            -1.82 + (self.time * 0.05).sin() * 0.03,
+            0.035,
         )
     }
 

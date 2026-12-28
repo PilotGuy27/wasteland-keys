@@ -200,7 +200,7 @@ pub fn render(game: &mut Game) {
 
 // ------------------------------------------------------------------ title
 
-fn draw_title(c: &mut Canvas, game: &Game, sel: usize) {
+fn draw_title(c: &mut Canvas, _game: &Game, sel: usize) {
     c.rect(0, 0, 640, 360, rgba(4, 9, 14, 54));
     // Title block.
     c.rect(14, 22, 436, 150, rgba(5, 13, 17, 166));
@@ -249,10 +249,6 @@ fn draw_title(c: &mut Canvas, game: &Game, sel: usize) {
     c.rect(0, 334, 640, 1, with_alpha(AMBER, 80));
     c.text(14, 343, "[W/S] SELECT   [ENTER] CONFIRM", AMBER, 1);
     c.text_right(626, 343, "BUILD 0.1 * WINDOWS", MUTED, 1);
-    // Blinking attract note.
-    if (game.time * 1.6).sin() > -0.2 {
-        c.text_right(270, 256, "SIGNAL ACQUIRED", with_alpha(SEAFOAM, 180), 1);
-    }
 }
 
 fn draw_help(c: &mut Canvas) {
@@ -284,20 +280,20 @@ fn draw_help(c: &mut Canvas) {
         c.hline(56, y + 10, 228, rgba(255, 210, 122, 24));
     }
     let tips: [(&str, &str); 4] = [
-        ("DEAD AIR", "Talk to Mama Marlin at the Salty Pelican. Find the vacuum tube at the Coral Court Motel. Reach Sugarloaf Relay, pick a signal, and survive what answers."),
-        ("T.I.D.E.", "Freezes the world and spends Action Points on aimed shots. A/D cycles targets, W/S picks a body part, SPACE or CLICK fires, Q exits. Head shots deal heavy damage but cost 3 AP and are less accurate."),
-        ("LOOT & STIMPAKS", "Press E at coolers and lockboxes to take everything. TAB opens the Pelican-Pad: inventory, stats, lore and a map. Stimpaks heal 45 HP (H or from the Pad)."),
-        ("DEATH", "You wake at the last checkpoint. AP regenerates over time. Read terminals and datalogs - what you learn changes what the final broadcast means."),
+        ("DEAD AIR", "Talk to Mama Marlin, find the tube at the Coral Court, reach Sugarloaf Relay, pick a signal, survive what answers."),
+        ("T.I.D.E.", "Spends AP on aimed shots while time is frozen. A/D targets, W/S picks a part, SPACE fires, Q exits. Head shots cost 3 AP."),
+        ("LOOT & STIMPAKS", "Press E at coolers and lockboxes. TAB opens the Pelican-Pad: inventory, stats, lore and map."),
+        ("DEATH", "You retry from the last checkpoint. AP refills over time. Read terminals: what you learn can change the last broadcast."),
     ];
-    c.text(322, 88, "SURVIVAL NOTES", AMBER, 1);
-    let mut y = 104;
+    c.text(310, 88, "SURVIVAL NOTES", AMBER, 1);
+    let mut y = 102;
     for (head, body) in tips.iter() {
-        c.text(322, y, head, SEAFOAM, 1);
-        let next = c.wrapped(322, y + 12, 262, body, DIM_BONE, 1);
-        y = next + 9;
+        c.text(310, y, head, SEAFOAM, 1);
+        let next = c.wrapped(310, y + 11, 270, body, DIM_BONE, 1);
+        y = next + 6;
     }
-    c.hline(56, 306, 528, with_alpha(AMBER, 80));
-    c.text_center(320, 318, "[ENTER / ESC] BACK", AMBER, 1);
+    c.hline(56, 302, 528, with_alpha(AMBER, 80));
+    c.text_center(320, 316, "[ENTER / ESC] BACK", AMBER, 1);
 }
 
 fn draw_intro(c: &mut Canvas, card: usize, time: f32) {
@@ -447,7 +443,7 @@ fn draw_stats_panel(c: &mut Canvas, game: &Game) {
 fn draw_weapon_panel(c: &mut Canvas, game: &Game) {
     panel(c, 452, 294, 178, 58, with_alpha(AMBER, 110));
     c.text(462, 300, "CORAL CARBINE", SEAFOAM, 1);
-    c.text_right(620, 300, "10MM SEMI-AUTO", DIM_AMBER, 1);
+    c.text_right(620, 300, "10MM", DIM_AMBER, 1);
     if game.reload_timer > 0.0 {
         c.text(462, 316, "RELOADING", GOLD, 2);
         let frac = 1.0 - (game.reload_timer / 1.15).clamp(0.0, 1.0);
@@ -520,13 +516,15 @@ fn draw_floaters(c: &mut Canvas, game: &Game, cam: &CameraView) {
 }
 
 fn draw_toasts(c: &mut Canvas, game: &Game) {
-    let mut y = 40;
+    // Newest messages sit at the top right, just below the caps readout, well
+    // clear of the tracked-objective panel on the left.
+    let mut y = 60;
     for t in game.toasts.iter().rev().take(4) {
         let a = (t.ttl / 0.5).clamp(0.0, 1.0).min((t.total - t.ttl) / 0.15 + 0.2).clamp(0.0, 1.0);
         let w = cw(&t.text, 1) + 18;
-        let x = 320 - w / 2;
-        c.rect(x, y, w, 15, rgba(5, 12, 15, (190.0 * a) as u8));
-        c.rect(x, y, 2, 15, with_alpha(t.color, (220.0 * a) as u8));
+        let x = 630 - w;
+        c.rect(x, y, w, 15, rgba(5, 12, 15, (200.0 * a) as u8));
+        c.rect(x + w - 2, y, 2, 15, with_alpha(t.color, (220.0 * a) as u8));
         c.text(x + 9, y + 4, &t.text, with_alpha(t.color, (255.0 * a) as u8), 1);
         y += 17;
     }
@@ -707,7 +705,7 @@ fn draw_tide(c: &mut Canvas, game: &Game, cam: &CameraView, target: usize, part:
     if game.ap < 2.0 {
         c.text(22, 326, "LOW AP - [Q] EXIT", CORAL, 1);
     } else {
-        c.text(22, 326, "STIMPACKS PAUSED", with_alpha(SEAFOAM, 150), 1);
+        c.text(22, 326, "STIMPAKS PAUSED", with_alpha(SEAFOAM, 150), 1);
     }
 
     // Hints.
@@ -820,7 +818,6 @@ fn draw_loot(c: &mut Canvas, game: &Game, container: usize) {
     c.hline(px + 14, py + ph - 34, pw - 28, with_alpha(AMBER, 70));
     c.text(px + 16, py + ph - 24, "[E / ENTER]  TAKE ALL", AMBER, 1);
     c.text_right(px + pw - 16, py + ph - 24, "[ESC]  LEAVE", MUTED, 1);
-    c.text_center(320, py + ph + 10, "THE WORLD HOLDS ITS BREATH", with_alpha(SEAFOAM, 160), 1);
 }
 
 // ------------------------------------------------------------------- pause
@@ -1262,12 +1259,15 @@ fn draw_pad_inv(c: &mut Canvas, game: &Game, sel: usize) {
     c.text(30, 64, "INVENTORY * WHAT THE TIDE LEFT YOU", bright, 1);
     c.hline(30, 76, 580, with_alpha(AMBER, 70));
 
+    let row_count = if game.has_manifest { 6 } else { 5 };
+    let selected = sel.min(row_count - 1);
     let mut rows: Vec<(String, String, bool)> = Vec::new();
     rows.push(("CORAL CARBINE".to_string(), "10MM SEMI-AUTO * EQUIPPED".to_string(), false));
+    let can_use = game.stims > 0 && game.hp < 99.5;
     rows.push((
         format!("STIMPAK x{}", game.stims),
-        if game.stims > 0 && game.hp < 99.5 { "[ENTER] USE  +45 HP".to_string() } else { "HEALS 45 HP".to_string() },
-        game.stims > 0 && game.hp < 99.5,
+        if selected == 1 && can_use { "[ENTER] USE  +45 HP".to_string() } else { "HEALS 45 HP".to_string() },
+        can_use,
     ));
     rows.push((format!("10MM ROUNDS x{}", game.ammo), "RESERVE AMMO".to_string(), false));
     let tube_info = if game.tube_installed {
@@ -1282,7 +1282,6 @@ fn draw_pad_inv(c: &mut Canvas, game: &Game, sel: usize) {
     if game.has_manifest {
         rows.push(("OLD SALT MANIFEST".to_string(), "DATA ITEM * READ IN DATA".to_string(), false));
     }
-    let selected = sel.min(rows.len() - 1);
     let mut y = 94;
     for (i, (left, right, active)) in rows.iter().enumerate() {
         let is_sel = i == selected;

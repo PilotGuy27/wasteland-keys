@@ -76,7 +76,8 @@ jobs:
           Copy-Item target/release/wasteland-keys.exe pkg/WastelandKeys/WastelandKeys.exe
           Copy-Item docs/GAME_README.txt pkg/WastelandKeys/README.txt
           Compress-Archive -Path pkg/WastelandKeys -DestinationPath WastelandKeys-win64.zip -Force
-          Get-Item WastelandKeys-win64.zip | Select-Object Name, Length
+          Copy-Item target/release/wasteland-keys.exe WastelandKeys.exe
+          Get-Item WastelandKeys.exe, WastelandKeys-win64.zip | Select-Object Name, Length
 
       - uses: actions/upload-artifact@v4
         with:
@@ -97,9 +98,9 @@ jobs:
           $title = "Wasteland Keys v0.1.0 - Windows vertical slice"
           gh release view $tag *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create $tag WastelandKeys-win64.zip --title $title --notes-file RELEASE_NOTES.md
+            gh release create $tag WastelandKeys.exe WastelandKeys-win64.zip --title $title --notes-file RELEASE_NOTES.md
           } else {
             gh release edit $tag --title $title --notes-file RELEASE_NOTES.md
-            gh release upload $tag WastelandKeys-win64.zip --clobber
+            gh release upload $tag WastelandKeys.exe WastelandKeys-win64.zip --clobber
           }
           gh release upload $tag (Get-ChildItem previews/*.png).FullName --clobber
