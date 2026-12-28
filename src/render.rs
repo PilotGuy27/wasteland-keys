@@ -71,7 +71,7 @@ fn basis_for(cam: &CameraView, world: &World, rw: f32, rh: f32) -> Basis {
     let hf = [cy, sy, 0.0];
     let right = [-sy, cy, 0.0];
     let up0 = [0.0, 0.0, 1.0];
-    let fwd = [hf[0] * cp + up0[0] * sp, hf[1] * cp + up0[1] * sp, up0[2] * cp + up0[2] * sp];
+    let fwd = [hf[0] * cp + up0[0] * sp, hf[1] * cp + up0[1] * sp, hf[2] * cp + up0[2] * sp];
     let up = [up0[0] * cp - hf[0] * sp, up0[1] * cp - hf[1] * sp, up0[2] * cp - hf[2] * sp];
     let eye_z = scene::surface_z(world, cam.x, cam.y) + EYE_HEIGHT;
     Basis {
