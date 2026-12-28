@@ -203,15 +203,15 @@ pub fn render(game: &mut Game) {
 fn draw_title(c: &mut Canvas, _game: &Game, sel: usize) {
     c.rect(0, 0, 640, 360, rgba(4, 9, 14, 54));
     // Title block.
-    c.rect(14, 22, 420, 150, rgba(5, 13, 17, 166));
+    c.rect(14, 22, 500, 150, rgba(5, 13, 17, 166));
     c.rect(14, 22, 3, 150, AMBER);
-    c.rect(14, 22, 420, 1, with_alpha(AMBER, 120));
+    c.rect(14, 22, 500, 1, with_alpha(AMBER, 120));
     c.text(30, 32, "A FALLOUT-INSPIRED VERTICAL SLICE", SEAFOAM, 1);
-    c.text_right(420, 32, "PELICAN CAY * 2287", MUTED, 1);
+    c.text_right(500, 32, "PELICAN CAY * 2287", MUTED, 1);
     c.text_shadow(30, 48, "WASTELAND", GOLD, rgb(58, 26, 16), 4);
     c.text_shadow(30, 82, "KEYS", AMBER, rgb(58, 26, 16), 6);
     // Retro sun / radio emblem next to the title.
-    let ex = 360.0f32;
+    let ex = 436.0f32;
     let ey = 92.0f32;
     c.ring(ex, ey, 31.0, 28.0, with_alpha(AMBER, 210));
     c.ring(ex, ey, 18.0, 16.5, with_alpha(SEAFOAM, 170));

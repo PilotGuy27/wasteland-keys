@@ -2,9 +2,19 @@
 
 A Fallout-inspired, first-person vertical slice built in Rust, set on Pelican Cay in the Florida Keys, 2287.
 
-**Download for Windows:** [WastelandKeys-win64.zip](https://github.com/PilotGuy27/wasteland-keys/releases/latest) - unzip, double-click `WastelandKeys.exe`.
+**Download for Windows:** [WastelandKeys.exe](https://github.com/PilotGuy27/wasteland-keys/releases/latest/download/WastelandKeys.exe) (single self-contained file) or [WastelandKeys-win64.zip](https://github.com/PilotGuy27/wasteland-keys/releases/latest) (EXE + README). Unzip if needed, then double-click `WastelandKeys.exe`.
 
-**Storyboard and pitch:** open [index.html](index.html) in a browser (or preview this repository). The text version lives in [docs/STORYBOARD.md](docs/STORYBOARD.md).
+**Storyboard and pitch:** open [index.html](index.html) in a browser (or preview this repository) for the illustrated storyboard and real in-engine frames. The text version lives in [docs/STORYBOARD.md](docs/STORYBOARD.md).
+
+## Real in-engine frames
+
+These are actual 640x360 captures rendered by the game build in CI (more in `docs/screens/` and on the release page):
+
+| Arrival | The Salty Pelican | T.I.D.E. targeting |
+| --- | --- | --- |
+| ![Arrival on the pier](docs/screens/03_arrival.png) | ![Mama Marlin at the Salty Pelican](docs/screens/04_salty_pelican.png) | ![TIDE targeting a Rustclaw](docs/screens/08_tide.png) |
+| **Coral Court** | **Pelican-Pad MAP** | **The Red Tide** |
+| ![Coral Court Motel](docs/screens/06_coral_court.png) | ![Pelican-Pad map](docs/screens/12_pad_map.png) | ![Rustclaw Matriarch boss](docs/screens/17_boss.png) |
 
 ## What this is
 
