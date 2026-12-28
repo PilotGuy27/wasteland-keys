@@ -1,7 +1,7 @@
 //! Every billboard sprite, sign, container and the first-person weapon is
 //! painted here at startup using simple pixel-art primitives. No image assets.
 
-use crate::canvas::{mix, rgb, rgba, shade, Canvas};
+use crate::canvas::{rgb, rgba, shade, Canvas};
 
 pub const INK: u32 = 0xFF0B1416;
 
@@ -735,7 +735,7 @@ fn terminal() -> Canvas {
     c.rect(17, 14, 30, 24, rgb(8, 30, 22));
     // Screen text.
     for (i, w) in [22i32, 16, 26, 12, 20].iter().enumerate() {
-        c.rect(19, 17 + i as i32 * 4, *w, 1, rgba(110, 255, 160, 200 - i as i32 * 18));
+        c.rect(19, 17 + i as i32 * 4, *w, 1, rgba(110, 255, 160, (200 - i as i32 * 18) as u8));
     }
     c.rect(21, 33, 5, 3, rgba(255, 196, 92, 220));
     c.rect(17, 14, 30, 1, rgba(255, 255, 255, 26));

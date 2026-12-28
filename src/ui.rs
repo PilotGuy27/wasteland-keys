@@ -3,24 +3,21 @@
 //! what the player sees.
 
 use crate::canvas::{
-    alpha, mix, rgb, rgba, with_alpha, Canvas, AMBER, BONE, CORAL, GOLD, GREEN, MUTED, PINK, RED,
-    SEAFOAM, SCREEN_H, SCREEN_W,
+    mix, rgb, rgba, with_alpha, Canvas, AMBER, BONE, CORAL, GOLD, GREEN, MUTED, RED, SEAFOAM,
+    SCREEN_H, SCREEN_W,
 };
-use crate::game::{
-    fmt_time, Game, Input, Mode, Stage, TermPage, AP_MAX, MAG_CAP,
-};
+use crate::game::{fmt_time, Game, Mode, Stage, TermPage, AP_MAX, MAG_CAP};
 use crate::render::{horizon_y, project_point, render_scene, CameraView, FOG_COLOR};
 use crate::sprites::{SpriteDraw, Spr};
 use crate::textures::{
     FLOOR_ASPHALT, FLOOR_BOARDWALK, FLOOR_GRASS, FLOOR_METAL, FLOOR_SAND, FLOOR_TILE, FLOOR_WATER,
 };
-use crate::world::{EnemyKind, InteractKind, MAP_H, MAP_W};
+use crate::world::{InteractKind, MAP_H, MAP_W};
 
 const DIM_BONE: u32 = rgb(186, 174, 148);
 const DIM_AMBER: u32 = rgb(150, 104, 46);
 const PANEL_BG: u32 = rgba(7, 16, 20, 218);
 const DEEP_BG: u32 = rgba(4, 9, 12, 232);
-const CRT_DIM_NUM: u32 = 0;
 
 fn cw(s: &str, scale: i32) -> i32 {
     Canvas::text_width(s, scale)
@@ -128,73 +125,77 @@ fn build_scene_draws(game: &Game) -> Vec<SpriteDraw> {
     draws
 }
 
-fn render_world(game: &mut Game, cam: &CameraView) {
+fn render_world(canvas: &mut Canvas, game: &Game, cam: &CameraView) {
     let draws = build_scene_draws(game);
-    let Game { canvas, world, tex, sprites, time, .. } = game;
-    render_scene(canvas, world, tex, sprites, cam, &draws, *time);
+    render_scene(canvas, &game.world, &game.tex, &game.sprites, cam, &draws, game.time);
 }
 
 // ------------------------------------------------------------ public render
 
 pub fn render(game: &mut Game) {
-    game.canvas.clear(rgb(5, 10, 12));
+    // Move the framebuffer out for the duration of drawing so every screen can
+    // borrow the game state immutably while it paints. The empty canvas is
+    // swapped back at the end.
+    let mut canvas = std::mem::replace(&mut game.canvas, Canvas::new(1, 1));
+    canvas.clear(rgb(5, 10, 12));
     let mode = game.mode.clone();
     match mode {
         Mode::Title { sel } => {
             let cam = game.attract_camera();
-            render_world(game, &cam);
-            draw_title(&mut game.canvas, game, sel);
+            render_world(&mut canvas, game, &cam);
+            draw_title(&mut canvas, game, sel);
         }
         Mode::Help { from_title } => {
             let cam = if from_title { game.attract_camera() } else { game.player_camera() };
-            render_world(game, &cam);
-            draw_help(&mut game.canvas);
+            render_world(&mut canvas, game, &cam);
+            draw_help(&mut canvas);
         }
         Mode::Intro { card } => {
             let cam = game.attract_camera();
-            render_world(game, &cam);
-            draw_intro(&mut game.canvas, card, game.time);
+            render_world(&mut canvas, game, &cam);
+            draw_intro(&mut canvas, card, game.time);
         }
         Mode::Playing => {
             let cam = game.player_camera();
-            render_world(game, &cam);
-            draw_playing_hud(&mut game.canvas, game, &cam);
+            render_world(&mut canvas, game, &cam);
+            draw_playing_hud(&mut canvas, game, &cam);
         }
         Mode::Tide { target, part } => {
             let cam = game.player_camera();
-            render_world(game, &cam);
-            draw_tide(&mut game.canvas, game, &cam, target, part);
+            render_world(&mut canvas, game, &cam);
+            draw_tide(&mut canvas, game, &cam, target, part);
         }
         Mode::Dialogue { node, sel } => {
             let cam = game.player_camera();
-            render_world(game, &cam);
-            draw_dialogue(&mut game.canvas, game, node, sel);
+            render_world(&mut canvas, game, &cam);
+            draw_dialogue(&mut canvas, game, node, sel);
         }
         Mode::Loot { c } => {
             let cam = game.player_camera();
-            render_world(game, &cam);
-            draw_loot(&mut game.canvas, game, c);
+            render_world(&mut canvas, game, &cam);
+            draw_loot(&mut canvas, game, c);
         }
         Mode::Terminal { page, sel } => {
-            draw_terminal(&mut game.canvas, game, page, sel);
+            draw_terminal(&mut canvas, game, page, sel);
         }
         Mode::Pad { tab, sel } => {
-            draw_pad(&mut game.canvas, game, tab, sel);
+            draw_pad(&mut canvas, game, tab, sel);
         }
         Mode::Pause { sel } => {
             let cam = game.player_camera();
-            render_world(game, &cam);
-            draw_pause(&mut game.canvas, sel);
+            render_world(&mut canvas, game, &cam);
+            draw_pause(&mut canvas, sel);
         }
         Mode::Dead => {
             let cam = game.player_camera();
-            render_world(game, &cam);
-            draw_dead(&mut game.canvas, game);
+            render_world(&mut canvas, game, &cam);
+            draw_dead(&mut canvas, game);
         }
         Mode::Ending { slide } => {
-            draw_ending(&mut game.canvas, game, slide);
+            draw_ending(&mut canvas, game, slide);
         }
     }
+    game.canvas = canvas;
 }
 
 // ------------------------------------------------------------------ title
@@ -256,7 +257,7 @@ fn draw_title(c: &mut Canvas, game: &Game, sel: usize) {
 
 fn draw_help(c: &mut Canvas) {
     c.rect(0, 0, 640, 360, rgba(4, 9, 12, 214));
-    panel(&mut c, 36, 22, 568, 316, with_alpha(AMBER, 190));
+    panel(c, 36, 22, 568, 316, with_alpha(AMBER, 190));
     c.rect(36, 22, 568, 2, AMBER);
     c.text_center(320, 34, "HOW TO PLAY", GOLD, 3);
     c.text_center(320, 62, "A WRECKRUNNER'S FIELD GUIDE TO PELICAN CAY", SEAFOAM, 1);
@@ -478,7 +479,7 @@ fn draw_weapon(c: &mut Canvas, game: &Game) {
         let k = (game.muzzle / 0.085).clamp(0.0, 1.0);
         let r = (10.0 + 18.0 * k) as i32;
         c.circle(mx as f32, my as f32, r as f32, rgba(255, 160, 70, 90));
-        c.circle(mx as f32, my as f32, (r as f32 * 0.62), rgba(255, 208, 120, 170));
+        c.circle(mx as f32, my as f32, r as f32 * 0.62, rgba(255, 208, 120, 170));
         for i in 0..6 {
             let a = i as f32 * std::f32::consts::FRAC_PI_3 + 0.35;
             let len = (r as f32) * (0.8 + 0.5 * k);
@@ -918,7 +919,7 @@ fn draw_ending_backdrop(c: &mut Canvas, time: f32) {
     c.circle(492.0, 190.0, 52.0, rgba(255, 186, 112, 46));
     c.circle(492.0, 190.0, 34.0, rgb(255, 230, 166));
     // Reflection on the water.
-    for i in 0..9 {
+    for i in 0..9i32 {
         let y = horizon + 8 + i * 12;
         let half = 40 - i * 3;
         let x = 492 - half + ((time * 1.7 + i as f32).sin() * 9.0) as i32;
@@ -1049,7 +1050,7 @@ fn draw_terminal(c: &mut Canvas, game: &Game, page: TermPage, sel: usize) {
     c.hline(30, 46, 580, mid);
 
     let mut y: i32 = 56;
-    let mut options_start: i32 = 120;
+    let mut options_start: i32;
 
     if page == TermPage::Main {
         let (s1, s2, body): (String, String, Vec<String>) = if game.tube_installed {

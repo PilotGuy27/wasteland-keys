@@ -922,8 +922,8 @@ impl Game {
         }
 
         // Move.
-        let mut fwd = 0.0;
-        let mut strafe = 0.0;
+        let mut fwd = 0.0f32;
+        let mut strafe = 0.0f32;
         if input.down_w {
             fwd += 1.0;
         }
@@ -1216,7 +1216,7 @@ impl Game {
 
     // ---------------------------------------------------------------- T.I.D.E.
 
-    fn tide_targets(&self) -> Vec<usize> {
+    pub fn tide_targets(&self) -> Vec<usize> {
         let mut out: Vec<(usize, f32)> = Vec::new();
         for (i, e) in self.enemies.iter().enumerate() {
             if !e.active || !e.alive {
@@ -1883,12 +1883,12 @@ impl Game {
 
     pub fn pad_data_entries(&self) -> Vec<(&'static str, String)> {
         let mut entries: Vec<(&'static str, String)> = Vec::new();
-        let (_, obj) = self.objective();
+        let (obj_text, _) = self.objective();
         entries.push((
             "ACTIVE QUEST: DEAD AIR",
             format!(
                 "Objective: {}\n\nMama Marlin needs the Sugarloaf Relay back on the air before the Red Tide makes landfall. The relay's amplifier tube is hidden in the Coral Court Motel office. Reach Sugarloaf Shoal, restore the transmitter, and decide which signal Pelican Cay deserves.",
-                obj
+                obj_text
             ),
         ));
         entries.push((
