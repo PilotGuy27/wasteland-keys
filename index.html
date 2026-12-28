@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wasteland Keys — Storyboard &amp; Pitch</title>
+<style>
+  :root{
+    --ink:#0b1013; --deep:#102026; --panel:#13262b; --panel2:#1a3438;
+    --sea:#0e3b41; --teal:#2a8c82; --seafoam:#86d6c5; --amber:#ffb347;
+    --gold:#ffd27a; --coral:#e2654a; --rust:#a34c2c; --bone:#f1e4c6;
+    --pink:#ff7d9c; --violet:#6c5a8f; --muted:#93a7a4; --line:rgba(255,210,122,.22);
+    --sans: Impact, Haettenschweiler, 'Arial Narrow Bold', 'Arial Black', sans-serif;
+    --serif: Georgia, 'Times New Roman', serif;
+    --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:
+      radial-gradient(1100px 500px at 80% -10%, rgba(226,101,74,.24), transparent 60%),
+      radial-gradient(900px 500px at 0% 20%, rgba(42,140,130,.2), transparent 60%),
+      var(--ink);
+    color:var(--bone);font-family:var(--serif);line-height:1.55}
+  a{color:var(--gold)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 18px 70px}
+  header.hero{padding:46px 0 18px;position:relative}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--amber);margin:0 0 10px}
+  h1.logo{font-family:var(--sans);font-weight:400;line-height:.86;margin:0;letter-spacing:.015em;color:var(--gold);
+    text-shadow:0 0 28px rgba(255,179,71,.35), 3px 3px 0 #5a2a1c;font-size:clamp(56px,13vw,132px)}
+  h1.logo span{display:block;color:var(--amber);font-size:.72em;letter-spacing:.08em;margin-top:.12em;text-shadow:0 0 24px rgba(226,101,74,.45), 3px 3px 0 #5a2a1c}
+  .tag{font-family:var(--serif);font-style:italic;font-size:clamp(17px,3.8vw,23px);color:var(--seafoam);margin:18px 0 8px;max-width:720px}
+  .meta{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.06em}
+  nav.chips{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 8px}
+  nav.chips a{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+    border:1px solid var(--line);padding:7px 10px;border-radius:2px;color:var(--bone);background:rgba(16,32,38,.7)}
+  nav.chips a:hover{border-color:var(--amber);color:var(--amber)}
+  section{margin-top:44px}
+  h2{font-family:var(--sans);font-weight:400;letter-spacing:.04em;text-transform:uppercase;color:var(--amber);
+    font-size:clamp(26px,5vw,40px);margin:0 0 6px;line-height:1}
+  h3{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--seafoam);margin:26px 0 8px}
+  p{margin:8px 0}
+  .lead{font-size:17px;color:#e7dcc3}
+  .small{font-size:13px;color:var(--muted)}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+  .card{background:linear-gradient(160deg, rgba(26,52,56,.9), rgba(15,29,33,.92));border:1px solid var(--line);
+    border-radius:4px;padding:16px 16px 14px}
+  .card b{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:4px}
+  .card p{margin:0;font-size:14px;color:#e6dcc5}
+  .palette{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .sw{flex:1 1 110px;min-width:100px;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:#0c1518}
+  .sw i{display:block;height:44px}
+  .sw span{display:block;font-family:var(--mono);font-size:10px;padding:5px 7px;color:var(--muted);letter-spacing:.05em}
+  /* storyboard panels */
+  .board{display:flex;flex-direction:column;gap:22px;margin-top:20px}
+  figure.panel{margin:0;background:linear-gradient(170deg,#14292e,#0d1b1f);border:1px solid var(--line);border-radius:4px;overflow:hidden;
+    box-shadow:0 18px 45px rgba(0,0,0,.35)}
+  .frame{position:relative;background:#05090b;border-bottom:1px solid var(--line)}
+  .frame svg{display:block;width:100%;height:auto}
+  .num{position:absolute;left:10px;top:10px;background:rgba(8,14,16,.86);border:1px solid var(--amber);color:var(--amber);
+    font-family:var(--mono);font-size:10px;letter-spacing:.12em;padding:4px 7px;border-radius:2px}
+  .stamp{position:absolute;right:10px;top:10px;background:rgba(8,14,16,.8);border:1px solid rgba(134,214,197,.45);color:var(--seafoam);
+    font-family:var(--mono);font-size:10px;letter-spacing:.12em;padding:4px 7px;border-radius:2px}
+  figcaption{padding:14px 16px 15px}
+  figcaption h4{font-family:var(--sans);font-weight:400;font-size:24px;letter-spacing:.03em;color:var(--gold);margin:0 0 4px;text-transform:uppercase;line-height:1.05}
+  figcaption p{margin:4px 0;font-size:14px;color:#e4dac4}
+  .meta-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .meta-row span{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);border:1px solid rgba(147,167,164,.25);
+    padding:3px 6px;border-radius:2px;background:rgba(8,16,18,.5)}
+  .mono{font-family:var(--mono)}
+  .screen-text{font-family:var(--mono);letter-spacing:.04em}
+  table.loop{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+  table.loop th, table.loop td{text-align:left;padding:9px 10px;border-bottom:1px solid rgba(255,210,122,.14);vertical-align:top}
+  table.loop th{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);font-weight:400}
+  .note{border-left:3px solid var(--coral);background:rgba(226,101,74,.09);padding:12px 14px;margin:16px 0;border-radius:0 3px 3px 0}
+  .note b{color:var(--gold)}
+  footer{margin-top:50px;border-top:1px solid var(--line);padding-top:16px;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.05em}
+  .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .btn{display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;
+    background:var(--amber);color:#1b1308;padding:11px 14px;border-radius:2px;font-weight:700}
+  .btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--line)}
+  @media (max-width:520px){ .wrap{padding:0 12px 50px} figcaption{padding:12px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <p class="kicker">Storyboard · Vertical Slice · 2026</p>
+  <h1 class="logo">WASTELAND <span>KEYS</span></h1>
+  <p class="tag">“The mainland forgot us. The tide never did.”</p>
+  <p class="meta">PELICAN CAY, FLORIDA KEYS · 2287 · FIRST-PERSON ACTION RPG · RUST + CUSTOM SOFTWARE RENDERER · WINDOWS EXE</p>
+  <div class="btnrow">
+    <a class="btn" href="#panels">Jump to storyboard</a>
+    <a class="btn ghost" href="https://github.com/PilotGuy27/wasteland-keys/releases/latest">Download the slice</a>
+  </div>
+</header>
+
+<section id="north">
+  <h2>The 30-second pitch</h2>
+  <p class="lead">A washed-up courier reaches the drowned edge of America. A red storm is coming, a settlement’s radio tower is dead, and the only barge that answers the emergency band may not be a rescue ship at all.</p>
+  <p><em>Wasteland Keys</em> is a 15–20 minute, self-contained vertical slice built in Rust. It borrows the rhythm of <em>Fallout 3</em> and <em>Fallout: New Vegas</em> — first-person exploration, a branching dialogue beat, a lockbox detour, real-time gunplay with an AP-driven targeting mode, a wrist computer, and a final broadcast that forces a choice — and drops it somewhere those games never went: a coral-crusted, storm-bruised Florida Keys at golden hour. All assets are original and generated procedurally so the whole slice is one clean ZIP with one <span class="mono">.exe</span> inside.</p>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><b>Player fantasy</b><p>You are a Wreckrunner: a courier who reads the water, talks their way past trouble, and knows when a quiet room is worth more than a loud gun.</p></div>
+    <div class="card"><b>The question</b><p>Do you call the <em>Old Salt</em> to evacuate Pelican Cay — as Mama Marlin asked — or tell it to pass by, now that you’ve seen its salvage manifest?</p></div>
+    <div class="card"><b>Why it works as a slice</b><p>One island, three landmarks, six fights, two endings. Every core pillar of the larger game is playable once: talk, explore, loot, fight, target, read, choose.</p></div>
+  </div>
+</section>
+
+<section id="look">
+  <h2>Look &amp; feel</h2>
+  <div class="grid2">
+    <div class="card"><b>Fallout 3 — ruin and quiet</b><p>Salt-bleached timber, rusted corrugated metal, a world that ended mid-sentence. Long empty stretches, a lonely radio tower, the claustrophobia of a motel office with one door and one thing inside it.</p></div>
+    <div class="card"><b>New Vegas — neon and argument</b><p>Warm amber UI against bruised sky. Dialogue that isn’t just “yes” — a Speech check, a local with an agenda, a terminal with a document that quietly changes what the quest means.</p></div>
+    <div class="card"><b>Florida Keys — the new part</b><p>Nothing is grey-brown. Sunsets bleed tangerine into violet; water is a deep petrol teal; ruins are painted turquoise, flamingo pink, and sea-foam. Palms and a broken causeway replace dead trees and wrecked freeways.</p></div>
+  </div>
+  <div class="palette" aria-label="Colour palette">
+    <div class="sw"><i style="background:#0e3b41"></i><span>PETROL SEA · #0E3B41</span></div>
+    <div class="sw"><i style="background:#2a8c82"></i><span>SEA GLASS · #2A8C82</span></div>
+    <div class="sw"><i style="background:#86d6c5"></i><span>SEAFOAM · #86D6C5</span></div>
+    <div class="sw"><i style="background:#ffb347"></i><span>PIP AMBER · #FFB347</span></div>
+    <div class="sw"><i style="background:#e2654a"></i><span>CORAL · #E2654A</span></div>
+    <div class="sw"><i style="background:#ff7d9c"></i><span>NEON PINK · #FF7D9C</span></div>
+    <div class="sw"><i style="background:#6c5a8f"></i><span>DUSK VIOLET · #6C5A8F</span></div>
+    <div class="sw"><i style="background:#f1e4c6"></i><span>BONE · #F1E4C6</span></div>
+  </div>
+  <h3>Presentation rules</h3>
+  <p class="small" style="font-size:14px;color:#e4dac4">Low-resolution 3D rendered at 640×360 and scaled crisp to 1280×720, with bloom-free distance haze, sprite billboards, a warm sunset fog, and a monochrome CRT interface. The HUD is amber on smoked glass; the world is dusk. No photo textures, no stock assets, no borrowed logos.</p>
+</section>
+
+<section id="panels">
+  <h2>Storyboard — eight beats</h2>
+  <p class="small">Frames are concept compositions for the playable build. The UI language, locations, beats and choices below are what the Rust slice actually implements.</p>
+
+  <div class="board">
+
+    <!-- 01 TITLE -->
+    <figure class="panel">
+      <div class="frame">
+        <span class="num">01 / TITLE</span><span class="stamp">ATTRACT CAMERA · 18s LOOP</span>
+        <svg viewBox="0 0 800 450" role="img" aria-label="Title screen: sunset over the ocean with a pier leading to a tiki bar and the Wasteland Keys logo.">
+          <defs>
+            <linearGradient id="s1sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#141c3a"/><stop offset=".32" stop-color="#3a2f62"/>
+              <stop offset=".56" stop-color="#a2465f"/><stop offset=".78" stop-color="#e8794a"/>
+              <stop offset=".95" stop-color="#ffd078"/>
+            </linearGradient>
+            <linearGradient id="s1sea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#d77854"/><stop offset=".14" stop-color="#1c5257"/>
+              <stop offset=".6" stop-color="#0c2f36"/><stop offset="1" stop-color="#07191d"/>
+            </linearGradient>
+            <radialGradient id="s1sun" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#fff3c4"/><stop offset=".55" stop-color="#ffcf7a"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="s1glint" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="300" fill="url(#s1sky)"/>
+          <!-- cloud bands -->
+          <g fill="#231f45" opacity=".55">
+            <path d="M0 96 Q120 80 250 96 T520 88 T800 100 V122 Q620 112 470 124 T170 120 T0 128 Z"/>
+            <path d="M0 142 Q180 130 330 146 T660 138 T800 148 V160 Q600 154 430 164 T140 158 T0 166 Z" opacity=".6"/>
+          </g>
+          <g fill="#ff9a5e" opacity=".45">
+            <rect x="60" y="108" width="190" height="5" rx="2"/><rect x="470" y="118" width="240" height="5" rx="2"/>
+            <rect x="300" y="150" width="150" height="4" rx="2"/><rect x="620" y="160" width="120" height="4" rx="2"/>
+          </g>
+          <!-- sun -->
+          <circle cx="255" cy="270" r="118" fill="url(#s1sun)" opacity=".8"/>
+          <circle cx="255" cy="266" r="46" fill="#ffe6a3"/>
+          <circle cx="255" cy="266" r="46" fill="none" stroke="#fff3c4" stroke-width="2" opacity=".8"/>
+          <!-- sea -->
+          <rect y="298" width="800" height="152" fill="url(#s1sea)"/>
+          <polygon points="216,298 294,298 352,450 168,450" fill="url(#s1glint)" opacity=".75"/>
+          <g stroke="#ffcf7a" stroke-width="2" opacity=".55">
+            <line x1="200" y1="318" x2="310" y2="318"/><line x1="226" y1="334" x2="284" y2="334"/>
+            <line x1="238" y1="350" x2="272" y2="350"/><line x1="210" y1="368" x2="300" y2="368"/>
+          </g>
+          <g stroke="#4f9a94" stroke-width="1.5" opacity=".35">
+            <path d="M0 318 Q80 312 160 318 T320 318"/><path d="M420 330 Q520 324 620 330 T800 326"/>
+            <path d="M380 356 Q480 348 580 356 T800 352"/><path d="M0 382 Q120 372 240 382 T480 382"/>
+          </g>
+          <!-- distant land / broken causeway -->
+          <path d="M0 296 Q120 280 230 296 Z" fill="#0d2229"/>
+          <g fill="#0d2229"><polygon points="610,298 628,298 618,276"/><polygon points="650,298 664,298 657,282"/><polygon points="690,298 710,298 700,270"/></g>
+          <path d="M560 284 H640 M652 284 H735" stroke="#0b1c21" stroke-width="5"/>
+          <path d="M588 284 V298 M622 284 V298 M676 284 V298 M716 284 V298" stroke="#0b1c21" stroke-width="3"/>
+          <!-- pier -->
+          <polygon points="380,450 470,450 436,306 428,306" fill="#2a1b17"/>
+          <polygon points="380,450 470,450 436,306 428,306" fill="none" stroke="#170e0b" stroke-width="2"/>
+          <g stroke="#0d0706" stroke-width="2" opacity=".8">
+            <path d="M398 420 H456 M407 388 H448 M415 356 H442 M421 330 H438"/>
+          </g>
+          <g stroke="#160d0b" stroke-width="4"><path d="M382 450 L430 332 M468 450 L438 332"/></g>
+          <!-- tiki bar silhouette -->
+          <g>
+            <polygon points="494,300 710,300 684,262 524,262" fill="#10181a"/>
+            <path d="M510 262 L530 300 M546 262 L560 300 M586 262 L590 300 M624 262 L620 300 M660 262 L650 300 M690 262 L678 300" stroke="#1d2b2c" stroke-width="5"/>
+            <rect x="518" y="300" width="172" height="76" fill="#141f21"/>
+            <rect x="534" y="316" width="46" height="40" fill="#ffb347" opacity=".85"/>
+            <rect x="600" y="316" width="62" height="40" fill="#ff8a5c" opacity=".75"/>
+            <path d="M534 336 H580 M600 336 H662 M555 316 V356 M631 316 V356" stroke="#141f21" stroke-width="4"/>
+            <rect x="500" y="374" width="210" height="14" fill="#0d1618"/>
+          </g>
+          <!-- sign -->
+          <g transform="rotate(-4 620 250)">
+            <rect x="530" y="224" width="188" height="44" fill="#0a1416" stroke="#2a8c82" stroke-width="3"/>
+            <text x="624" y="242" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="15" font-weight="700" fill="#86d6c5" letter-spacing="2">SALTY PELICAN</text>
+            <text x="624" y="258" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#ffb347" letter-spacing="3">COLD BEER · BAIT · RAD-X</text>
+          </g>
+          <!-- palms -->
+          <g fill="#0a1517">
+            <path d="M84 450 C88 390 92 340 104 296 L112 298 C100 342 98 394 98 450 Z"/>
+            <path d="M108 296 C80 270 52 274 34 292 C58 282 82 286 106 302 Z"/>
+            <path d="M108 296 C128 262 164 256 190 268 C160 266 132 278 112 304 Z"/>
+            <path d="M108 296 C96 262 64 246 40 250 C68 254 92 270 104 302 Z"/>
+            <path d="M108 296 C138 276 172 282 196 302 C168 290 136 290 110 302 Z"/>
+            <path d="M112 298 C124 270 150 250 178 246 C152 258 130 278 116 302 Z"/>
+          </g>
+          <g fill="#0a1517">
+            <path d="M742 450 C740 400 738 356 730 322 L737 322 C746 358 748 404 750 450 Z"/>
+            <path d="M734 322 C712 300 686 302 672 318 C692 310 714 314 732 328 Z"/>
+            <path d="M734 322 C752 296 780 290 800 298 C778 300 756 310 738 328 Z"/>
+            <path d="M734 322 C724 296 700 282 680 286 C702 290 722 304 730 326 Z"/>
+            <path d="M734 322 C760 306 786 314 800 330 C780 320 758 320 736 328 Z"/>
+          </g>
+          <!-- pelican on post -->
+          <g fill="#0a1517"><rect x="702" y="262" width="5" height="40"/><ellipse cx="704" cy="258" rx="15" ry="9"/><circle cx="694" cy="251" r="6"/><polygon points="688,251 672,255 688,256"/><path d="M716 256 Q726 270 716 276 Q712 266 708 262 Z"/></g>
+          <!-- logo -->
+          <g text-anchor="middle">
+            <text x="400" y="118" font-family="Impact,Haettenschweiler,'Arial Black',sans-serif" font-size="88" fill="#3b1a13" letter-spacing="2" opacity=".85">WASTELAND</text>
+            <text x="396" y="114" font-family="Impact,Haettenschweiler,'Arial Black',sans-serif" font-size="88" fill="#ffd27a" letter-spacing="2">WASTELAND</text>
+            <text x="400" y="188" font-family="Impact,Haettenschweiler,'Arial Black',sans-serif" font-size="92" fill="#3b1a13" letter-spacing="14" opacity=".85">KEYS</text>
+            <text x="396" y="184" font-family="Impact,Haettenschweiler,'Arial Black',sans-serif" font-size="92" fill="#ffb347" letter-spacing="14">KEYS</text>
+            <text x="400" y="214" font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#86d6c5" letter-spacing="4">PELICAN CAY · FLORIDA KEYS · 2287</text>
+          </g>
+          <text x="400" y="410" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="12" fill="#f1e4c6" letter-spacing="3">NEW GAME   ·   HOW TO PLAY   ·   QUIT</text>
+          <g font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#93a7a4" letter-spacing="1.5">
+            <text x="24" y="428">A FALLOUT-INSPIRED VERTICAL SLICE</text>
+            <text x="776" y="428" text-anchor="end">RUST · WINDOWS · V0.1</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>
+        <h4>Cold open — “The tide never did”</h4>
+        <p>The attract camera drifts over the boardwalk while the sun sits on the water. Title, tagline, and a three-card text prologue set the stakes: the Red Tide arrives at sundown, and the relay at Sugarloaf Shoal is dead.</p>
+        <div class="meta-row"><span>CAMERA · slow crane from pier to bar</span><span>LIGHT · sunset key, teal fill</span><span>AUDIO · surf, distant buoy bell, AM radio hum</span></div>
+      </figcaption>
+    </figure>
+
+    <!-- 02 SALTY PELICAN -->
+    <figure class="panel">
+      <div class="frame">
+        <span class="num">02 / FIRST PLAYABLE FRAME</span><span class="stamp">IN-GAME HUD MOCK</span>
+        <svg viewBox="0 0 800 450" role="img" aria-label="Gameplay mockup: first person view from the pier toward the Salty Pelican bar with HUD overlays.">
+          <defs>
+            <linearGradient id="s2sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1a2448"/><stop offset=".4" stop-color="#6b3f6c"/>
+              <stop offset=".7" stop-color="#d76a4d"/><stop offset="1" stop-color="#ffcf7a"/>
+            </linearGradient>
+            <linearGradient id="s2sea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e4915d"/><stop offset=".18" stop-color="#255c61"/><stop offset="1" stop-color="#0b262c"/>
+            </linearGradient>
+            <linearGradient id="s2wood" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7a4b2c"/><stop offset="1" stop-color="#3c2317"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="252" fill="url(#s2sky)"/>
+          <circle cx="150" cy="228" r="92" fill="#ffcf7a" opacity=".22"/>
+          <circle cx="150" cy="226" r="38" fill="#ffe5a6"/>
+          <g fill="#2a2147" opacity=".6"><path d="M0 88 Q140 76 260 90 T560 80 T800 94 V112 Q600 104 430 116 T150 110 T0 118 Z"/></g>
+          <rect y="248" width="800" height="56" fill="url(#s2sea)"/>
+          <polygon points="122,248 180,248 230,304 70,304" fill="#ffd27a" opacity=".38"/>
+          <!-- beach / land -->
+          <path d="M0 286 Q210 268 430 278 T800 270 V330 H0 Z" fill="#6f5a3c"/>
+          <path d="M0 292 Q210 274 430 284 T800 276 V330 H0 Z" fill="#8a7049"/>
+          <!-- tiki bar -->
+          <g>
+            <polygon points="282,268 628,260 604,220 318,226" fill="#2a1b18"/>
+            <path d="M318 226 L292 266 M360 224 L340 266 M408 222 L398 264 M458 222 L456 263 M510 220 L516 262 M560 218 L574 262 M606 216 L620 260" stroke="#3a2a24" stroke-width="6"/>
+            <rect x="320" y="268" width="276" height="98" fill="#234a49"/>
+            <g stroke="#163434" stroke-width="2" opacity=".8">
+              <path d="M320 284 H596 M320 300 H596 M320 316 H596 M320 332 H596 M320 348 H596"/>
+              <path d="M352 268 V366 M392 268 V366 M432 268 V366 M472 268 V366 M512 268 V366 M552 268 V366"/>
+            </g>
+            <rect x="420" y="300" width="150" height="56" fill="#0f2325"/>
+            <rect x="424" y="304" width="142" height="48" fill="none" stroke="#ffb347" stroke-width="2" opacity=".6"/>
+            <!-- sign -->
+            <rect x="352" y="246" width="208" height="46" fill="#0a1618" stroke="#86d6c5" stroke-width="3"/>
+            <text x="456" y="266" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="17" font-weight="700" fill="#86d6c5" letter-spacing="2">SALTY PELICAN</text>
+            <text x="456" y="282" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#ffb347" letter-spacing="3">OPEN · EST. 2077</text>
+            <!-- string lights -->
+            <path d="M286 282 Q380 308 480 286 T640 278" fill="none" stroke="#201715" stroke-width="2"/>
+            <g fill="#ffd27a"><circle cx="318" cy="292" r="4"/><circle cx="358" cy="300" r="4"/><circle cx="400" cy="302" r="4"/><circle cx="444" cy="298" r="4"/><circle cx="490" cy="296" r="4"/><circle cx="536" cy="298" r="4"/><circle cx="582" cy="292" r="4"/><circle cx="618" cy="286" r="4"/></g>
+          </g>
+          <!-- Mama Marlin billboard -->
+          <g transform="translate(500 286)">
+            <ellipse cx="34" cy="76" rx="30" ry="8" fill="#0a1416" opacity=".55"/>
+            <path d="M12 74 Q8 44 20 32 Q34 22 48 32 Q60 44 56 74 Z" fill="#2f7f78"/>
+            <path d="M18 36 Q16 58 20 74 M50 36 Q52 58 48 74" stroke="#1d5b56" stroke-width="4" fill="none"/>
+            <rect x="24" y="30" width="20" height="16" rx="7" fill="#6d4630"/>
+            <path d="M4 30 Q34 14 64 30 Q34 24 4 30 Z" fill="#d9b66f"/>
+            <path d="M8 30 Q34 22 60 30" stroke="#8a6a3d" stroke-width="3" fill="none"/>
+            <rect x="28" y="40" width="12" height="6" fill="#e6d9bf" opacity=".9"/>
+            <path d="M14 46 H16 M52 46 H54" stroke="#ffd27a" stroke-width="3"/>
+            <rect x="44" y="50" width="20" height="12" rx="2" fill="#ffb347" opacity=".9"/>
+            <path d="M18 74 V90 M50 74 V90" stroke="#16393a" stroke-width="7"/>
+          </g>
+          <!-- palms framing -->
+          <g fill="#0b1719">
+            <path d="M54 430 C62 360 68 300 84 234 L94 236 C80 304 78 368 80 430 Z"/>
+            <path d="M86 234 C52 206 18 214 2 236 C30 222 58 228 84 244 Z"/>
+            <path d="M86 234 C110 194 154 186 188 198 C150 200 118 214 92 244 Z"/>
+            <path d="M86 234 C70 196 32 180 4 186 C36 192 66 210 82 242 Z"/>
+            <path d="M86 234 C124 212 162 220 190 244 C158 230 120 230 90 242 Z"/>
+            <path d="M730 430 C730 370 726 320 714 280 L722 278 C738 320 742 372 746 430 Z"/>
+            <path d="M718 280 C694 256 664 258 648 276 C670 266 696 270 716 286 Z"/>
+            <path d="M718 280 C738 250 768 244 796 254 C768 256 742 266 722 286 Z"/>
+            <path d="M718 280 C706 250 678 236 654 242 C678 246 704 262 714 284 Z"/>
+            <path d="M718 280 C748 264 780 272 800 290 C776 280 750 280 722 288 Z"/>
+          </g>
+          <!-- pier planks foreground -->
+          <polygon points="190,450 640,450 470,330 430,330" fill="url(#s2wood)"/>
+          <g stroke="#2a1610" stroke-width="3" opacity=".85">
+            <path d="M226 430 H614 M266 404 H580 M302 380 H548 M334 358 H520 M360 342 H496"/>
+            <path d="M300 450 L446 330 M540 450 L458 330"/>
+          </g>
+          <g fill="#1a0e0b"><rect x="196" y="372" width="16" height="78"/><rect x="622" y="356" width="16" height="94"/></g>
+          <!-- HUD: compass -->
+          <g font-family="ui-monospace,Menlo,monospace">
+            <rect x="258" y="12" width="284" height="22" fill="#081114" opacity=".82"/>
+            <rect x="258" y="12" width="284" height="22" fill="none" stroke="#ffb347" stroke-opacity=".4"/>
+            <g stroke="#ffb347" stroke-width="1.5" opacity=".8">
+              <path d="M268 22 V30 M292 25 V30 M316 22 V30 M340 25 V30 M364 22 V30 M388 25 V30 M412 22 V30 M436 25 V30 M460 22 V30 M484 25 V30 M508 22 V30 M532 25 V30"/>
+            </g>
+            <text x="400" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#ffb347">N</text>
+            <text x="352" y="28" text-anchor="middle" font-size="9" fill="#93a7a4">NW</text>
+            <text x="448" y="28" text-anchor="middle" font-size="9" fill="#93a7a4">NE</text>
+            <polygon points="400,6 407,12 400,17 393,12" fill="#ffd27a"/>
+            <rect x="376" y="10" width="48" height="15" fill="none" stroke="#ffd27a" opacity=".7"/>
+            <!-- objective -->
+            <rect x="14" y="48" width="228" height="47" fill="#081114" opacity=".78"/>
+            <rect x="14" y="48" width="3" height="47" fill="#ffb347"/>
+            <text x="25" y="64" font-size="9" fill="#ffb347" font-weight="700" letter-spacing="1">DEAD AIR</text>
+            <text x="25" y="79" font-size="9" fill="#f1e4c6">Talk to Mama Marlin at the Salty Pelican.</text>
+            <!-- HP/AP -->
+            <rect x="14" y="352" width="222" height="86" fill="#081114" opacity=".82"/>
+            <text x="26" y="371" font-size="9" fill="#93a7a4" letter-spacing="1">HP</text>
+            <text x="26" y="386" font-size="16" font-weight="700" fill="#ffb347">100 / 100</text>
+            <rect x="112" y="372" width="112" height="12" fill="#2a1a12"/><rect x="112" y="372" width="112" height="12" fill="#ffb347"/>
+            <text x="26" y="405" font-size="9" fill="#93a7a4" letter-spacing="1">AP</text>
+            <g fill="#ffd27a"><rect x="112" y="397" width="9" height="10"/><rect x="123" y="397" width="9" height="10"/><rect x="134" y="397" width="9" height="10"/><rect x="145" y="397" width="9" height="10"/><rect x="156" y="397" width="9" height="10"/><rect x="167" y="397" width="9" height="10"/><rect x="178" y="397" width="9" height="10"/><rect x="189" y="397" width="9" height="10"/><rect x="200" y="397" width="9" height="10"/><rect x="211" y="397" width="9" height="10"/></g>
+            <text x="26" y="429" font-size="9" fill="#93a7a4">STIMPAK ×2</text>
+            <text x="224" y="429" text-anchor="end" font-size="9" fill="#93a7a4">RAD 12</text>
+            <!-- ammo -->
+            <rect x="586" y="346" width="200" height="92" fill="#081114" opacity=".82"/>
+            <text x="774" y="368" text-anchor="end" font-size="9" fill="#93a7a4" letter-spacing="1">CORAL CARBINE · 10MM</text>
+            <text x="774" y="398" text-anchor="end" font-size="28" font-weight="700" fill="#ffb347">12 <tspan font-size="15" fill="#93a7a4">/ 48</tspan></text>
+            <text x="774" y="420" text-anchor="end" font-size="9" fill="#86d6c5" letter-spacing="1">[R] RELOAD   [Q] T.I.D.E.</text>
+            <!-- prompt -->
+            <rect x="272" y="330" width="256" height="26" fill="#081114" opacity=".88"/>
+            <rect x="272" y="330" width="256" height="26" fill="none" stroke="#ffb347" stroke-opacity=".55"/>
+            <text x="400" y="347" text-anchor="middle" font-size="11" font-weight="700" fill="#ffd27a">[E]  TALK TO MAMA MARLIN</text>
+            <!-- crosshair -->
+            <g stroke="#ffd27a" stroke-width="2" opacity=".9"><path d="M390 196 H397 M403 196 H410 M400 186 V193 M400 199 V206"/></g>
+          </g>
+          <!-- weapon -->
+          <g>
+            <path d="M576 448 L592 392 Q606 374 644 376 L742 396 L800 388 V450 H560 Z" fill="#1b1412"/>
+            <path d="M610 392 L760 410 L800 402 V426 L760 434 L620 414 Z" fill="#3a3330"/>
+            <path d="M624 386 L700 396 L700 404 L624 394 Z" fill="#c9a56a"/>
+            <circle cx="642" cy="392" r="5" fill="#86d6c5"/>
+            <rect x="590" y="404" width="34" height="38" rx="6" fill="#6c4630" transform="rotate(-12 590 404)"/>
+          </g>
+          <rect width="800" height="450" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="14"/>
+        </svg>
+      </div>
+      <figcaption>
+        <h4>The Salty Pelican — first playable frame</h4>
+        <p>You step off the pier at golden hour. No loading screen: the bar is 20 metres ahead, Mama Marlin is behind the counter, and the whole scene is played through the amber HUD — compass with quest diamond, tracked objective, HP/AP, Stimpaks, rounds, and the Coral Carbine filling the lower right.</p>
+        <div class="meta-row"><span>CAMERA · eye height 1.6m, 66° FOV, mouse + arrow look</span><span>READ · sign, palm silhouettes, bar light</span><span>HINT · “[E] talk” only when facing Mama</span></div>
+      </figcaption>
+    </figure>
+
+    <!-- 03 MAMA MARLIN -->
+    <figure class="panel">
+      <div class="frame">
+        <span class="num">03 / DIALOGUE</span><span class="stamp">BRANCHING · SPEECH 45</span>
+        <svg viewBox="0 0 800 450" role="img" aria-label="Dialogue mockup: Mama Marlin portrait and branching dialogue options, including a Speech check.">
+          <defs>
+            <linearGradient id="s3bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#22182f"/><stop offset=".5" stop-color="#7a3f56"/><stop offset="1" stop-color="#e07f52"/>
+            </linearGradient>
+            <linearGradient id="s3panel" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0b1619" stop-opacity=".96"/><stop offset="1" stop-color="#081013" stop-opacity=".97"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="450" fill="url(#s3bg)"/>
+          <circle cx="590" cy="150" r="110" fill="#ffcf7a" opacity=".3"/>
+          <circle cx="590" cy="150" r="42" fill="#ffe5a6"/>
+          <rect y="210" width="800" height="240" fill="#17383c" opacity=".9"/>
+          <g opacity=".5" fill="#0e2427">
+            <rect x="440" y="132" width="330" height="16"/><rect x="460" y="130" width="14" height="100"/><rect x="730" y="130" width="14" height="100"/>
+            <rect x="470" y="176" width="250" height="58"/>
+          </g>
+          <!-- blurred bar backdrop -->
+          <g opacity=".38">
+            <rect x="90" y="150" width="330" height="130" fill="#0c1c1f"/>
+            <rect x="118" y="166" width="274" height="42" fill="none" stroke="#86d6c5" stroke-width="3"/>
+            <text x="255" y="193" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="20" fill="#86d6c5" letter-spacing="3">SALTY PELICAN</text>
+            <g fill="#ffd27a"><circle cx="140" cy="228" r="5"/><circle cx="190" cy="236" r="5"/><circle cx="240" cy="240" r="5"/><circle cx="292" cy="236" r="5"/><circle cx="346" cy="230" r="5"/><circle cx="392" cy="224" r="5"/></g>
+          </g>
+          <!-- Mama Marlin close-up concept -->
+          <g transform="translate(74 118)">
+            <rect x="0" y="0" width="250" height="210" fill="#0e2124" stroke="#ffb347" stroke-opacity=".5"/>
+            <g opacity=".15" stroke="#86d6c5"><path d="M0 30 H250 M0 60 H250 M0 90 H250 M0 120 H250 M0 150 H250 M0 180 H250"/></g>
+            <ellipse cx="125" cy="206" rx="92" ry="14" fill="#061012" opacity=".6"/>
+            <path d="M46 210 Q40 128 78 104 Q124 82 170 104 Q206 130 204 210 Z" fill="#2f7f78"/>
+            <path d="M64 122 Q58 164 66 210 M186 122 Q194 164 188 210" stroke="#1c5a55" stroke-width="10" fill="none"/>
+            <path d="M86 112 Q124 130 164 112 L176 138 Q124 156 74 136 Z" fill="#e6d9bf" opacity=".85"/>
+            <rect x="98" y="84" width="54" height="46" rx="18" fill="#7c5438"/>
+            <path d="M92 92 Q124 98 158 92" stroke="#5f3e28" stroke-width="4" fill="none"/>
+            <path d="M110 102 H118 M132 102 H140" stroke="#ffd27a" stroke-width="4"/>
+            <path d="M116 120 Q124 125 134 119" stroke="#341e14" stroke-width="3" fill="none"/>
+            <!-- sun hat -->
+            <path d="M28 92 Q124 38 220 92 Q124 72 28 92 Z" fill="#d9b66f"/>
+            <path d="M72 76 Q124 24 176 76 Q124 58 72 76 Z" fill="#c79f58"/>
+            <path d="M40 90 Q124 68 208 90" stroke="#8a6a3d" stroke-width="6" fill="none"/>
+            <path d="M70 74 Q124 62 178 74" stroke="#ff7d9c" stroke-width="4" fill="none"/>
+            <!-- necklace -->
+            <g fill="#f1e4c6"><circle cx="104" cy="146" r="4"/><circle cx="124" cy="152" r="5"/><circle cx="144" cy="146" r="4"/></g>
+            <!-- bottle in hand -->
+            <rect x="194" y="150" width="22" height="44" rx="4" fill="#c7773d" transform="rotate(10 194 150)"/>
+            <rect x="200" y="140" width="8" height="18" fill="#7a4a27" transform="rotate(10 200 140)"/>
+          </g>
+          <!-- dialogue panel -->
+          <rect x="24" y="214" width="752" height="212" fill="url(#s3panel)" stroke="#ffb347" stroke-opacity=".55" stroke-width="1.5"/>
+          <rect x="24" y="214" width="752" height="3" fill="#ffb347"/>
+          <text x="44" y="242" font-family="ui-monospace,Menlo,monospace" font-size="12" font-weight="700" fill="#ffb347" letter-spacing="2">MAMA MARLIN</text>
+          <text x="756" y="242" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#93a7a4" letter-spacing="1.5">PROPRIETOR · SALTY PELICAN</text>
+          <g font-family="ui-monospace,Menlo,monospace" font-size="12.5" fill="#f1e4c6">
+            <text x="44" y="266">“The Red Tide hits at sundown tomorrow. The relief barge <tspan fill="#ffd27a">Old Salt</tspan> answers on the</text>
+            <text x="44" y="284">emergency band — but our relay at Sugarloaf Shoal is dead. A rustclaw nest moved in,</text>
+            <text x="44" y="302">and the amplifier tube is gone. I’ve got a spare hid at the Coral Court.”</text>
+          </g>
+          <line x1="44" y1="316" x2="756" y2="316" stroke="#ffb347" stroke-opacity=".25"/>
+          <g font-family="ui-monospace,Menlo,monospace" font-size="12">
+            <rect x="38" y="325" width="724" height="26" fill="#ffb347" opacity=".12"/>
+            <text x="50" y="342" fill="#ffd27a" font-weight="700">1</text><text x="70" y="342" fill="#ffd27a">“I’ll fix your relay. Point me at the road.”</text>
+            <text x="50" y="366" fill="#86d6c5" font-weight="700">2</text><text x="70" y="366" fill="#86d6c5">[SPEECH 45] “You’ve got the look of someone hiding a spare tube — and a secret.”</text>
+            <text x="50" y="389" fill="#f1e4c6" font-weight="700">3</text><text x="70" y="389" fill="#f1e4c6">“What in the Keys is a rustclaw?”</text>
+            <text x="50" y="412" fill="#93a7a4" font-weight="700">4</text><text x="70" y="412" fill="#93a7a4">“Not my storm, not my problem.”</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>
+        <h4>Mama Marlin — the quest, and the first crack in it</h4>
+        <p>The conversation is a small branching tree, not a cutscene. A Speech 45 option unlocks extra Stimpaks and a warning: the <em>Old Salt</em> “evacuates” settlements the way a gull evacuates a clam. Accepting sets the tracked objective and opens the island.</p>
+        <div class="meta-row"><span>UI · numbered options, mouse or ↑↓ + Enter</span><span>BRANCH · accept / skill check / lore / defer</span><span>REWARD · 2× Stimpak, early hint about the barge</span></div>
+      </figcaption>
+    </figure>
+
+    <!-- 04 CORAL COURT -->
+    <figure class="panel">
+      <div class="frame">
+        <span class="num">04 / EXPLORE · LOOT</span><span class="stamp">CORAL COURT MOTEL</span>
+        <svg viewBox="0 0 800 450" role="img" aria-label="Exploring the Coral Court Motel: neon sign, ruined office and lockbox loot window with a vacuum tube.">
+          <defs>
+            <linearGradient id="s4sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1b2447"/><stop offset=".55" stop-color="#6f3e68"/><stop offset=".82" stop-color="#d56a4d"/><stop offset="1" stop-color="#f8bc6e"/>
+            </linearGradient>
+            <linearGradient id="s4wall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4c8d86"/><stop offset="1" stop-color="#24524f"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="450" fill="url(#s4sky)"/>
+          <circle cx="672" cy="196" r="64" fill="#ffcf7a" opacity=".25"/>
+          <!-- motel building -->
+          <g>
+            <polygon points="96,208 688,190 640,150 158,162" fill="#1b2728"/>
+            <rect x="112" y="204" width="566" height="170" fill="url(#s4wall)"/>
+            <g fill="#132a2c" opacity=".9">
+              <rect x="138" y="224" width="94" height="68" rx="3"/><rect x="256" y="222" width="94" height="68" rx="3"/>
+              <rect x="552" y="216" width="92" height="66" rx="3"/>
+              <rect x="444" y="222" width="76" height="122" rx="3"/>
+            </g>
+            <g fill="#ffb347" opacity=".55"><rect x="146" y="232" width="78" height="24"/><rect x="264" y="230" width="78" height="24"/><rect x="560" y="224" width="76" height="22"/></g>
+            <g stroke="#7a4a2a" stroke-width="4" opacity=".65"><path d="M112 268 H678 M112 302 H678 M112 336 H678"/></g>
+            <!-- rust streaks -->
+            <g stroke="#9c4a2b" stroke-width="5" opacity=".5"><path d="M180 204 V250 M356 200 V236 M610 196 V238 M450 200 V270"/></g>
+            <!-- neon sign -->
+            <g>
+              <rect x="302" y="154" width="244" height="58" fill="#0b181a" stroke="#ff7d9c" stroke-width="3"/>
+              <text x="424" y="180" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="21" font-weight="700" fill="#ff7d9c" letter-spacing="3">CORAL COURT</text>
+              <text x="424" y="198" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#ffd27a" letter-spacing="4">VACANCY · COLORTV · ICE</text>
+              <path d="M424 154 V108 M400 120 L424 104 L448 120" stroke="#ff7d9c" stroke-width="3" fill="none" opacity=".7"/>
+            </g>
+            <!-- broken sign leg / vines -->
+            <path d="M112 374 Q160 330 150 286 Q170 250 146 214" stroke="#1f5a45" stroke-width="7" fill="none" opacity=".8"/>
+            <path d="M630 374 Q610 320 650 280" stroke="#1f5a45" stroke-width="6" fill="none" opacity=".7"/>
+          </g>
+          <!-- sand foreground -->
+          <path d="M0 372 Q220 356 430 370 T800 362 V450 H0 Z" fill="#6b5639"/>
+          <path d="M0 386 Q240 370 470 386 T800 378 V450 H0 Z" fill="#846a47"/>
+          <!-- doorway darkness + Drowned silhouette -->
+          <g>
+            <rect x="444" y="222" width="76" height="152" fill="#071214"/>
+            <path d="M480 300 Q472 330 476 374 H494 Q498 330 490 300 Z" fill="#13282a"/>
+            <circle cx="485" cy="286" r="16" fill="#13282a"/>
+            <circle cx="478" cy="282" r="2.5" fill="#ffd27a"/><circle cx="491" cy="282" r="2.5" fill="#ffd27a"/>
+            <path d="M464 320 Q452 340 458 360 M502 320 Q518 332 512 354" stroke="#13282a" stroke-width="9" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- loot overlay -->
+          <g font-family="ui-monospace,Menlo,monospace">
+            <rect x="70" y="222" width="326" height="164" fill="#081214" opacity=".94" stroke="#ffb347" stroke-opacity=".7"/>
+            <rect x="70" y="222" width="326" height="26" fill="#ffb347" opacity=".16"/>
+            <text x="84" y="240" font-size="10" font-weight="700" fill="#ffb347" letter-spacing="1.5">SEARCHING · MOTEL LOCKBOX</text>
+            <g font-size="11" fill="#f1e4c6">
+              <text x="86" y="270">VACUUM TUBE</text><text x="382" y="270" text-anchor="end">×1</text>
+              <text x="86" y="292">10MM ROUNDS</text><text x="382" y="292" text-anchor="end">×24</text>
+              <text x="86" y="314">CAPS</text><text x="382" y="314" text-anchor="end">×18</text>
+              <text x="86" y="336" fill="#ffd27a">OLD SALT MANIFEST (DATA)</text><text x="382" y="336" text-anchor="end" fill="#ffd27a">×1</text>
+            </g>
+            <line x1="84" y1="348" x2="382" y2="348" stroke="#ffb347" stroke-opacity=".25"/>
+            <text x="86" y="370" font-size="10" fill="#ffb347" font-weight="700">[E] TAKE ALL</text>
+            <text x="382" y="370" text-anchor="end" font-size="10" fill="#93a7a4">[ESC] LEAVE</text>
+          </g>
+          <!-- HUD mini -->
+          <g font-family="ui-monospace,Menlo,monospace">
+            <rect x="14" y="42" width="236" height="47" fill="#081114" opacity=".8"/><rect x="14" y="42" width="3" height="47" fill="#ffb347"/>
+            <text x="25" y="58" font-size="9" fill="#ffb347" font-weight="700" letter-spacing="1">DEAD AIR</text>
+            <text x="25" y="73" font-size="9" fill="#f1e4c6">Search the Coral Court lockbox for the tube.</text>
+            <rect x="14" y="356" width="210" height="78" fill="#081114" opacity=".8"/>
+            <text x="26" y="374" font-size="9" fill="#93a7a4">HP</text><text x="26" y="390" font-size="15" font-weight="700" fill="#ffb347">86 / 100</text>
+            <rect x="108" y="378" width="100" height="10" fill="#2a1a12"/><rect x="108" y="378" width="86" height="10" fill="#ffb347"/>
+            <text x="26" y="422" font-size="9" fill="#ff7d9c">STIMPAK ×3</text>
+            <rect x="598" y="366" width="188" height="68" fill="#081114" opacity=".8"/>
+            <text x="774" y="388" text-anchor="end" font-size="9" fill="#93a7a4">CORAL CARBINE · 10MM</text>
+            <text x="774" y="418" text-anchor="end" font-size="24" font-weight="700" fill="#ffb347">12 <tspan font-size="13" fill="#93a7a4">/ 72</tspan></text>
+          </g>
+          <!-- vignette -->
+          <rect width="800" height="450" fill="none" stroke="#040708" stroke-width="26" opacity=".5"/>
+        </svg>
+      </div>
+      <figcaption>
+        <h4>Coral Court — the detour that matters</h4>
+        <p>The old road runs past a turquoise motel with a flickering pink sign. Inside the office, a lockbox holds the vacuum tube, extra rounds, caps, and the <em>Old Salt</em> manifest. Something in a tattered life vest is waiting by the door.</p>
+        <div class="meta-row"><span>LOOT · pause-and-choose container window</span><span>ENEMY · Drowned, 45 HP, shambling melee</span><span>WHY GO IN · the tube; the truth is optional reading</span></div>
+      </figcaption>
+    </figure>
+
+    <!-- 05 COMBAT + TIDE -->
+    <figure class="panel">
+      <div class="frame">
+        <span class="num">05 / COMBAT</span><span class="stamp">REAL-TIME + T.I.D.E. TARGETING</span>
+        <svg viewBox="0 0 800 450" role="img" aria-label="Combat mockup: firing at a Drowned on the road, with a TIDE targeting insert showing hit percentages and action points.">
+          <defs>
+            <linearGradient id="s5sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#162042"/><stop offset=".5" stop-color="#5e3866"/><stop offset=".82" stop-color="#cd634c"/><stop offset="1" stop-color="#f5b46b"/>
+            </linearGradient>
+            <linearGradient id="s5road" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3a3a3b"/><stop offset="1" stop-color="#232425"/>
+            </linearGradient>
+            <linearGradient id="s5tint" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#0d3550" stop-opacity=".82"/><stop offset="1" stop-color="#071923" stop-opacity=".88"/>
+            </linearGradient>
+          </defs>
+          <!-- left: real-time firefight -->
+          <g>
+            <rect width="400" height="450" fill="url(#s5sky)"/>
+            <circle cx="312" cy="164" r="55" fill="#ffcf7a" opacity=".28"/>
+            <rect y="236" width="400" height="30" fill="#1d5257"/>
+            <!-- palms -->
+            <g fill="#0a1719"><path d="M42 320 C48 270 52 224 62 190 L70 192 C60 228 58 274 60 320 Z"/><path d="M64 190 C40 170 14 176 2 192 C24 182 46 186 62 198 Z"/><path d="M64 190 C82 164 112 158 136 168 C108 170 84 180 68 198 Z"/><path d="M64 190 C52 164 24 152 4 156 C28 160 50 172 60 196 Z"/><path d="M64 190 C92 176 122 182 140 200 C116 190 90 190 66 198 Z"/></g>
+            <!-- road perspective -->
+            <polygon points="0,450 400,450 252,286 172,286" fill="url(#s5road)"/>
+            <g stroke="#c9a23f" stroke-width="3" stroke-dasharray="14 12" opacity=".55"><path d="M204 302 L58 450"/></g>
+            <g stroke="#151617" stroke-width="2" opacity=".8"><path d="M130 356 L270 354 M86 398 L320 394 M164 322 L236 322"/></g>
+            <!-- rusted car silhouette -->
+            <g transform="translate(286 258)">
+              <path d="M0 44 L14 22 L54 18 L78 2 L128 2 L148 20 L184 26 L190 46 L180 58 L8 58 Z" fill="#40281f"/>
+              <path d="M62 12 L104 12 L120 24 L50 24 Z" fill="#153337"/>
+              <circle cx="42" cy="58" r="15" fill="#111"/><circle cx="150" cy="58" r="15" fill="#111"/>
+              <path d="M18 30 H168" stroke="#8f5638" stroke-width="3"/>
+            </g>
+            <!-- Drowned enemy -->
+            <g transform="translate(196 232)">
+              <ellipse cx="52" cy="170" rx="46" ry="10" fill="#000" opacity=".4"/>
+              <path d="M26 168 Q18 120 30 86 Q50 62 72 84 Q88 120 78 168 Z" fill="#5a6b54"/>
+              <path d="M26 102 Q52 88 78 102 L74 138 Q52 126 30 138 Z" fill="#b65334"/>
+              <path d="M30 138 Q52 130 74 138" stroke="#f1e4c6" stroke-width="4" fill="none" opacity=".7"/>
+              <circle cx="47" cy="58" r="25" fill="#718569"/>
+              <circle cx="38" cy="54" r="4.5" fill="#ffd27a"/><circle cx="57" cy="54" r="4.5" fill="#ffd27a"/>
+              <path d="M38 72 Q48 66 58 72" stroke="#28301f" stroke-width="4" fill="none"/>
+              <path d="M24 108 Q0 128 10 160 M80 108 Q102 130 86 164" stroke="#5a6b54" stroke-width="12" fill="none" stroke-linecap="round"/>
+              <path d="M40 168 L34 196 M64 168 L72 194" stroke="#5a6b54" stroke-width="13" stroke-linecap="round"/>
+              <path d="M28 96 Q-4 84 -16 100 M76 96 Q104 84 116 98" stroke="#2c3a2a" stroke-width="5" fill="none" opacity=".6"/>
+            </g>
+            <!-- muzzle flash & crosshair -->
+            <g>
+              <circle cx="290" cy="220" r="20" fill="#ffd27a" opacity=".45"/>
+              <polygon points="296,206 310,222 298,238 284,224" fill="#fff3c4"/>
+              <circle cx="290" cy="222" r="7" fill="#ffb347"/>
+              <g stroke="#ffd27a" stroke-width="2"><path d="M238 218 H254 M266 218 H280 M256 200 V212 M256 226 V238"/></g>
+            </g>
+            <!-- damage number -->
+            <text x="180" y="160" font-family="ui-monospace,Menlo,monospace" font-size="20" font-weight="700" fill="#ffd27a" opacity=".95">-22</text>
+            <!-- side HUD -->
+            <g font-family="ui-monospace,Menlo,monospace">
+              <rect x="12" y="352" width="188" height="76" fill="#081114" opacity=".84"/>
+              <text x="22" y="370" font-size="8" fill="#93a7a4">HP</text><text x="22" y="386" font-size="14" font-weight="700" fill="#ffb347">72 / 100</text>
+              <rect x="94" y="374" width="94" height="10" fill="#2a1a12"/><rect x="94" y="374" width="68" height="10" fill="#ffb347"/>
+              <text x="22" y="418" font-size="8" fill="#ff7d9c">ADRENALINE RISING</text>
+              <rect x="288" y="372" width="100" height="56" fill="#081114" opacity=".84"/>
+              <text x="378" y="392" text-anchor="end" font-size="8" fill="#93a7a4">10MM</text>
+              <text x="378" y="418" text-anchor="end" font-size="24" font-weight="700" fill="#ffb347">08<tspan font-size="12" fill="#93a7a4"> / 72</tspan></text>
+            </g>
+            <rect x="0" y="0" width="400" height="450" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="8"/>
+            <text x="16" y="26" font-family="ui-monospace,Menlo,monospace" font-size="10" fill="#ffd27a" letter-spacing="1.5">REAL-TIME · LEFT CLICK / SPACE</text>
+          </g>
+          <!-- right: TIDE overlay -->
+          <g transform="translate(400 0)">
+            <rect width="400" height="450" fill="url(#s5tint)"/>
+            <!-- ghost of scene -->
+            <g opacity=".2" fill="#7ec7c0"><polygon points="0,450 400,450 230,270 170,270"/></g>
+            <!-- Drowned outlined in TIDE -->
+            <g transform="translate(118 176)">
+              <ellipse cx="78" cy="214" rx="62" ry="12" fill="#020b0e" opacity=".7"/>
+              <path d="M42 210 Q30 142 48 94 Q78 62 108 92 Q130 142 116 210 Z" fill="#3e5e5c" stroke="#86d6c5" stroke-width="2"/>
+              <path d="M42 116 Q78 100 116 116 L110 158 Q78 144 46 158 Z" fill="#6d4b3c" stroke="#86d6c5" stroke-width="2"/>
+              <circle cx="74" cy="60" r="34" fill="#4e7470" stroke="#86d6c5" stroke-width="2"/>
+              <g fill="#ffd27a"><circle cx="62" cy="56" r="5"/><circle cx="88" cy="56" r="5"/></g>
+              <path d="M62 78 Q74 72 88 78" stroke="#0c2424" stroke-width="4" fill="none"/>
+              <path d="M36 122 Q2 146 14 190 M120 122 Q152 146 132 192" stroke="#3e5e5c" stroke-width="14" fill="none" stroke-linecap="round"/>
+              <path d="M64 210 L56 252 M92 210 L102 250" stroke="#3e5e5c" stroke-width="16" stroke-linecap="round"/>
+            </g>
+            <!-- brackets -->
+            <g stroke="#ffb347" stroke-width="3" fill="none">
+              <path d="M84 118 h40 v16 M232 118 h-40 v16 M84 394 h40 v-16 M232 394 h-40 v-16"/>
+            </g>
+            <rect x="92" y="104" width="132" height="30" fill="#08181c" stroke="#ffb347"/>
+            <text x="158" y="124" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="13" font-weight="700" fill="#ffd27a">HEAD · 87%</text>
+            <!-- top banner -->
+            <rect x="0" y="0" width="400" height="42" fill="#061419" opacity=".92"/>
+            <text x="16" y="19" font-family="ui-monospace,Menlo,monospace" font-size="11" font-weight="700" fill="#86d6c5" letter-spacing="1.5">T.I.D.E. TARGETING</text>
+            <text x="16" y="34" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#93a7a4" letter-spacing="1">TACTICAL INTERCEPT &amp; DAMAGE EVALUATION</text>
+            <text x="384" y="19" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#ffb347">TARGET 1 / 2</text>
+            <!-- target panel -->
+            <rect x="80" y="322" width="240" height="106" fill="#061419" opacity=".92" stroke="#86d6c5" stroke-opacity=".4"/>
+            <text x="94" y="344" font-family="ui-monospace,Menlo,monospace" font-size="11" font-weight="700" fill="#f1e4c6" letter-spacing="1">DROWNED</text>
+            <text x="306" y="344" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#93a7a4">45 / 45 HP</text>
+            <rect x="94" y="352" width="212" height="8" fill="#0f2e33"/><rect x="94" y="352" width="212" height="8" fill="#e2654a"/>
+            <g font-family="ui-monospace,Menlo,monospace" font-size="10">
+              <text x="94" y="382" fill="#ffd27a" font-weight="700">▶ HEAD</text><text x="306" y="382" text-anchor="end" fill="#ffd27a">87% · 3 AP</text>
+              <text x="94" y="398" fill="#93a7a4">TORSO</text><text x="306" y="398" text-anchor="end" fill="#93a7a4">95% · 2 AP</text>
+              <text x="94" y="414" fill="#93a7a4">LEGS</text><text x="306" y="414" text-anchor="end" fill="#93a7a4">78% · 2 AP</text>
+            </g>
+            <!-- AP row -->
+            <g font-family="ui-monospace,Menlo,monospace">
+              <text x="18" y="398" font-size="9" fill="#86d6c5">AP</text>
+              <g fill="#ffd27a"><rect x="18" y="406" width="12" height="16"/><rect x="34" y="406" width="12" height="16"/><rect x="50" y="406" width="12" height="16"/><rect x="66" y="406" width="12" height="16"/></g>
+              <g fill="#284c50"><rect x="18" y="426" width="12" height="8"/><rect x="34" y="426" width="12" height="8"/><rect x="50" y="426" width="12" height="8"/><rect x="66" y="426" width="12" height="8"/><rect x="82" y="426" width="12" height="8"/><rect x="98" y="426" width="12" height="8"/></g>
+            </g>
+            <text x="384" y="430" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#f1e4c6">[SPACE] FIRE · [W/S] PART · [A/D] TARGET</text>
+            <!-- scanlines -->
+            <g opacity=".14" stroke="#020a0c" stroke-width="1"><path d="M0 4 H400 M0 12 H400 M0 20 H400 M0 28 H400 M0 36 H400 M0 44 H400 M0 52 H400 M0 60 H400 M0 68 H400 M0 76 H400 M0 84 H400 M0 92 H400 M0 100 H400 M0 108 H400 M0 116 H400 M0 124 H400 M0 132 H400 M0 140 H400 M0 148 H400 M0 156 H400 M0 164 H400 M0 172 H400 M0 180 H400 M0 188 H400 M0 196 H400 M0 204 H400 M0 212 H400 M0 220 H400 M0 228 H400 M0 236 H400 M0 244 H400 M0 252 H400 M0 260 H400 M0 268 H400 M0 276 H400 M0 284 H400 M0 292 H400 M0 300 H400 M0 308 H400 M0 316 H400 M0 324 H400 M0 332 H400 M0 340 H400 M0 348 H400 M0 356 H400 M0 364 H400 M0 372 H400 M0 380 H400 M0 388 H400 M0 396 H400 M0 404 H400 M0 412 H400 M0 420 H400 M0 428 H400 M0 436 H400 M0 444 H400"/></g>
+          </g>
+        </svg>
+      </div>
+      <figcaption>
+        <h4>Gunplay, then T.I.D.E.</h4>
+        <p>Left click fires the Coral Carbine in real time: muzzle flash, recoil, floating damage, a reload that costs a beat. Press <span class="mono">Q</span> and the world freezes into <strong>Tactical Intercept &amp; Damage Evaluation</strong> — cycle targets, pick a body part for a hit chance and AP cost, and spend Action Points on aimed shots before time resumes.</p>
+        <div class="meta-row"><span>WEAPON · 12-round mag, semi-auto, head damage ×1.9</span><span>T.I.D.E. · 2 AP torso/legs, 3 AP head, AP regenerates</span><span>ENEMIES · Drowned (melee) · Rustclaw (armoured) · Matriarch (boss)</span></div>
+      </figcaption>
+    </figure>
+
+    <!-- 06 PELICAN-PAD -->
+    <figure class="panel">
+      <div class="frame">
+        <span class="num">06 / WRIST COMPUTER</span><span class="stamp">PELICAN-PAD 3000 · [TAB]</span>
+        <svg viewBox="0 0 800 450" role="img" aria-label="Pelican-Pad 3000 interface: amber monochrome wrist computer showing map, quest data, inventory and stats.">
+          <defs>
+            <radialGradient id="s6glow" cx=".5" cy=".5" r=".7">
+              <stop offset="0" stop-color="#3b2a12"/><stop offset="1" stop-color="#090705"/>
+            </radialGradient>
+          </defs>
+          <rect width="800" height="450" fill="#080605"/>
+          <ellipse cx="400" cy="235" rx="360" ry="205" fill="url(#s6glow)"/>
+          <!-- device bezel -->
+          <rect x="96" y="40" width="608" height="372" rx="22" fill="#1b1611" stroke="#4a3a22" stroke-width="4"/>
+          <rect x="112" y="62" width="576" height="302" rx="10" fill="#150f08" stroke="#6b4e24" stroke-width="3"/>
+          <circle cx="134" cy="386" r="10" fill="#2a2015" stroke="#6b4e24" stroke-width="2"/>
+          <circle cx="666" cy="386" r="10" fill="#2a2015" stroke="#6b4e24" stroke-width="2"/>
+          <rect x="300" y="378" width="200" height="16" rx="8" fill="#0d0a06" stroke="#3e301d" stroke-width="2"/>
+          <!-- CRT content -->
+          <g font-family="ui-monospace,Menlo,monospace" fill="#ffb347">
+            <text x="132" y="86" font-size="9" letter-spacing="1.5" opacity=".7">PELICAN-PAD 3000 · PERSONAL INFORMATION PROCESSOR</text>
+            <line x1="132" y1="94" x2="668" y2="94" stroke="#ffb347" stroke-opacity=".4"/>
+            <text x="134" y="114" font-size="11" font-weight="700" fill="#150f08"><tspan fill="#ffb347" text-decoration="underline">STAT</tspan>     INV      DATA      MAP</text>
+            <text x="132" y="113" font-size="11" font-weight="700">STAT</text>
+            <text x="184" y="113" font-size="11" opacity=".65">INV</text>
+            <text x="226" y="113" font-size="11" opacity=".65">DATA</text>
+            <text x="268" y="113" font-size="11" opacity=".65">MAP</text>
+            <line x1="132" y1="122" x2="668" y2="122" stroke="#ffb347" stroke-opacity=".35"/>
+            <text x="132" y="142" font-size="9" opacity=".6">WRECKRUNNER · LEVEL 3 · PELICAN CAY</text>
+            <!-- stats left -->
+            <text x="132" y="172" font-size="10">HP</text><text x="230" y="172" font-size="10" text-anchor="end">86/100</text>
+            <rect x="132" y="178" width="98" height="8" fill="none" stroke="#ffb347" stroke-opacity=".6"/><rect x="132" y="178" width="84" height="8" fill="#ffb347"/>
+            <text x="132" y="202" font-size="10">AP</text><text x="230" y="202" font-size="10" text-anchor="end">8/10</text>
+            <rect x="132" y="208" width="98" height="8" fill="none" stroke="#ffb347" stroke-opacity=".6"/><rect x="132" y="208" width="78" height="8" fill="#ffb347"/>
+            <text x="132" y="234" font-size="9" opacity=".7">RAD</text><text x="230" y="234" font-size="9" text-anchor="end">12</text>
+            <text x="132" y="250" font-size="9" opacity=".7">CAPS</text><text x="230" y="250" font-size="9" text-anchor="end">55</text>
+            <text x="132" y="278" font-size="9" opacity=".7">S · P · E · C · I · A · L</text>
+            <text x="132" y="294" font-size="10">5   6   5   4   6   6   5</text>
+            <text x="132" y="320" font-size="9" opacity=".7">SPEECH 45 · LOCKPICK 20 · SCIENCE 35</text>
+            <!-- map right -->
+            <rect x="330" y="136" width="278" height="212" fill="#0f0b06" stroke="#ffb347" stroke-opacity=".4"/>
+            <g opacity=".9">
+              <rect x="338" y="144" width="262" height="196" fill="#0a1a1b"/>
+              <path d="M356 162 Q400 142 470 150 Q548 140 580 174 Q594 224 566 276 Q528 330 440 330 Q372 330 352 278 Q330 226 356 162 Z" fill="#5a3c12" opacity=".85"/>
+              <path d="M352 238 H590 M430 146 V332" stroke="#ffb347" stroke-width="5" opacity=".55"/>
+              <path d="M352 246 H590" stroke="#ffd27a" stroke-width="2" opacity=".4"/>
+              <!-- buildings -->
+              <rect x="380" y="260" width="40" height="26" fill="none" stroke="#ffd27a" stroke-width="2"/>
+              <rect x="464" y="200" width="44" height="28" fill="none" stroke="#ffd27a" stroke-width="2"/>
+              <rect x="524" y="150" width="36" height="24" fill="none" stroke="#ffd27a" stroke-width="2"/>
+              <!-- markers -->
+              <text x="402" y="302" text-anchor="middle" font-size="7" fill="#ffd27a">SALTY PELICAN</text>
+              <text x="486" y="242" text-anchor="middle" font-size="7" fill="#ffd27a">CORAL COURT</text>
+              <text x="542" y="188" text-anchor="middle" font-size="7" fill="#ffd27a">SUGARLOAF</text>
+              <circle cx="486" cy="212" r="5" fill="none" stroke="#ffd27a" stroke-width="2"/><circle cx="486" cy="212" r="2" fill="#ffd27a"/>
+              <!-- player -->
+              <polygon points="410,284 404,300 416,300" fill="#f1e4c6"/>
+              <circle cx="410" cy="284" r="12" fill="none" stroke="#f1e4c6" stroke-opacity=".5" stroke-dasharray="3 3"/>
+              <!-- water lines -->
+              <g stroke="#3d8c86" stroke-width="1.5" opacity=".65"><path d="M342 168 H372 M566 300 H590 M346 300 H370 M580 170 H592 M440 334 H480"/></g>
+            </g>
+            <!-- cursor text bottom -->
+            <text x="132" y="350" font-size="9" opacity=".75">[←/→] TAB   [TAB/ESC] CLOSE</text>
+            <text x="668" y="350" font-size="9" text-anchor="end" opacity=".75">MISSION CLOCK 17:42</text>
+          </g>
+          <!-- scanlines -->
+          <g opacity=".22" stroke="#2b1c08" stroke-width="1">
+            <path d="M114 66 H686 M114 72 H686 M114 78 H686 M114 84 H686 M114 90 H686 M114 96 H686 M114 102 H686 M114 108 H686 M114 114 H686 M114 120 H686 M114 126 H686 M114 132 H686 M114 138 H686 M114 144 H686 M114 150 H686 M114 156 H686 M114 162 H686 M114 168 H686 M114 174 H686 M114 180 H686 M114 186 H686 M114 192 H686 M114 198 H686 M114 204 H686 M114 210 H686 M114 216 H686 M114 222 H686 M114 228 H686 M114 234 H686 M114 240 H686 M114 246 H686 M114 252 H686 M114 258 H686 M114 264 H686 M114 270 H686 M114 276 H686 M114 282 H686 M114 288 H686 M114 294 H686 M114 300 H686 M114 306 H686 M114 312 H686 M114 318 H686 M114 324 H686 M114 330 H686 M114 336 H686 M114 342 H686 M114 348 H686 M114 354 H686 M114 360 H686"/>
+          </g>
+          <ellipse cx="400" cy="220" rx="300" ry="160" fill="none" stroke="#ffcf7a" stroke-opacity=".08" stroke-width="30"/>
+        </svg>
+      </div>
+      <figcaption>
+        <h4>Pelican-Pad 3000 — the whole slice in your pocket</h4>
+        <p>Tab opens an amber monochrome wrist computer that pauses the world. STAT shows health, AP, radiation, caps, SPECIAL and speech; INV holds Stimpaks and the tube; DATA tracks <em>Dead Air</em> and collected lore; MAP plots the island, roads, landmarks, your heading, and the active objective. The player can use Stimpaks from here or with H.</p>
+        <div class="meta-row"><span>TABS · STAT / INV / DATA / MAP</span><span>MAP · live tile render + markers</span><span>INPUT · arrows + Enter or mouse</span></div>
+      </figcaption>
+    </figure>
+
+    <!-- 07 TERMINAL -->
+    <figure class="panel">
+      <div class="frame">
+        <span class="num">07 / THE BROADCAST</span><span class="stamp">SUGARLOAF RELAY · CHOICE</span>
+        <svg viewBox="0 0 800 450" role="img" aria-label="Sugarloaf Relay terminal: green phosphor screen offering two broadcasts, evacuation or all-clear, with the Old Salt manifest on screen.">
+          <defs>
+            <radialGradient id="s7bg" cx=".5" cy=".5" r=".75">
+              <stop offset="0" stop-color="#0e2a23"/><stop offset="1" stop-color="#030807"/>
+            </radialGradient>
+          </defs>
+          <rect width="800" height="450" fill="#040908"/>
+          <ellipse cx="400" cy="225" rx="370" ry="210" fill="url(#s7bg)"/>
+          <rect x="64" y="34" width="672" height="382" rx="18" fill="#0d1110" stroke="#2e3a34" stroke-width="4"/>
+          <rect x="86" y="58" width="628" height="318" rx="12" fill="#04100c" stroke="#2d6a4d" stroke-width="3"/>
+          <g font-family="ui-monospace,Menlo,monospace" fill="#6dff9e">
+            <text x="108" y="84" font-size="9" letter-spacing="2" opacity=".75">U.S. CIVIL DEFENSE NODE 47 · SUGARLOAF RELAY · 2287</text>
+            <line x1="108" y1="92" x2="692" y2="92" stroke="#6dff9e" stroke-opacity=".45"/>
+            <text x="108" y="118" font-size="11" font-weight="700">AMPLIFIER TUBE: INSTALLED  ·  CARRIER WAVE: READY</text>
+            <text x="108" y="136" font-size="9" opacity=".7">EMERGENCY BAND 47.2 MC · 1,200 WATTS · WIND NE 18 KTS · RED TIDE 14 HRS</text>
+            <line x1="108" y1="146" x2="692" y2="146" stroke="#6dff9e" stroke-opacity=".3"/>
+            <!-- manifest excerpt -->
+            <text x="108" y="172" font-size="10" opacity=".65">EXTRACT · OLD SALTS MANIFEST (GULF SALVAGE &amp; RECOVERY)</text>
+            <text x="108" y="194" font-size="11">“Standing order: answer ‘evacuation’ calls. Remove residents to barge.</text>
+            <text x="108" y="212" font-size="11">Process settlement salvage. Bill survivors for passage.”</text>
+            <line x1="108" y1="228" x2="692" y2="228" stroke="#6dff9e" stroke-opacity=".3"/>
+            <!-- options -->
+            <rect x="100" y="240" width="600" height="28" fill="#6dff9e" opacity=".14"/>
+            <text x="112" y="259" font-size="12" font-weight="700">&gt; 1. BROADCAST: EVACUATION — call the Old Salt to Pelican Cay</text>
+            <text x="112" y="286" font-size="12">&gt; 2. BROADCAST: ALL-CLEAR — tell the Old Salt to pass by</text>
+            <text x="112" y="312" font-size="12">&gt; 3. PLAY CIVIL DEFENSE LOG</text>
+            <text x="112" y="338" font-size="12">&gt; 4. DISCONNECT</text>
+            <text x="108" y="363" font-size="9" opacity=".65">↑↓ SELECT · ENTER CONFIRM · ESC DISCONNECT</text>
+          </g>
+          <!-- scanlines -->
+          <g opacity=".28" stroke="#020a06" stroke-width="1">
+            <path d="M88 64 H712 M88 68 H712 M88 72 H712 M88 76 H712 M88 80 H712 M88 84 H712 M88 88 H712 M88 92 H712 M88 96 H712 M88 100 H712 M88 104 H712 M88 108 H712 M88 112 H712 M88 116 H712 M88 120 H712 M88 124 H712 M88 128 H712 M88 132 H712 M88 136 H712 M88 140 H712 M88 144 H712 M88 148 H712 M88 152 H712 M88 156 H712 M88 160 H712 M88 164 H712 M88 168 H712 M88 172 H712 M88 176 H712 M88 180 H712 M88 184 H712 M88 188 H712 M88 192 H712 M88 196 H712 M88 200 H712 M88 204 H712 M88 208 H712 M88 212 H712 M88 216 H712 M88 220 H712 M88 224 H712 M88 228 H712 M88 232 H712 M88 236 H712 M88 240 H712 M88 244 H712 M88 248 H712 M88 252 H712 M88 256 H712 M88 260 H712 M88 264 H712 M88 268 H712 M88 272 H712 M88 276 H712 M88 280 H712 M88 284 H712 M88 288 H712 M88 292 H712 M88 296 H712 M88 300 H712 M88 304 H712 M88 308 H712 M88 312 H712 M88 316 H712 M88 320 H712 M88 324 H712 M88 328 H712 M88 332 H712 M88 336 H712 M88 340 H712 M88 344 H712 M88 348 H712 M88 352 H712 M88 356 H712 M88 360 H712 M88 364 H712 M88 368 H712 M88 372 H712"/>
+          </g>
+          <g font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#6dff9e" opacity=".55">
+            <text x="400" y="402" text-anchor="middle">— CUTTING THE WIRE BETWEEN PELICAN CAY AND THE MAINLAND SINCE 2077 —</text>
+          </g>
+          <!-- radio tower silhouette peeking -->
+          <g stroke="#0a1512" stroke-width="4" fill="none" opacity=".9" transform="translate(700 30)">
+            <path d="M20 360 L34 20 L48 360 M28 360 L38 20 L42 360 M22 100 H46 M18 170 H50 M13 250 H55"/><circle cx="34" cy="16" r="5" fill="#ff6b6b" stroke="none"/>
+          </g>
+        </svg>
+      </div>
+      <figcaption>
+        <h4>Sugarloaf Relay — the choice on the screen</h4>
+        <p>Installing the tube brings the tower back to life. The manifest is right there on the terminal: the <em>Old Salt</em> evacuates people the way a salvager strips a wreck. Broadcast <strong>EVACUATION</strong> and Pelican Cay is emptied by morning; broadcast <strong>ALL-CLEAR</strong> and the barge passes in the night. Either way, the signal wakes something huge on the beach.</p>
+        <div class="meta-row"><span>GREEN CRT · RobCo-style full-screen terminal</span><span>IRREVERSIBLE · confirm screen before transmitting</span><span>OUTCOME · boss encounter → epilogue slides</span></div>
+      </figcaption>
+    </figure>
+
+    <!-- 08 FINALE -->
+    <figure class="panel">
+      <div class="frame">
+        <span class="num">08 / FINALE</span><span class="stamp">RUSTCLAW MATRIARCH · END SLIDES</span>
+        <svg viewBox="0 0 800 450" role="img" aria-label="Finale mockup: the Rustclaw Matriarch rises from the surf at sunset as the player defends the relay, with boss health bar and two ending cards.">
+          <defs>
+            <linearGradient id="s8sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#141a3a"/><stop offset=".36" stop-color="#4c2c60"/><stop offset=".64" stop-color="#bd4d52"/><stop offset=".86" stop-color="#f39a56"/><stop offset="1" stop-color="#ffd27a"/>
+            </linearGradient>
+            <linearGradient id="s8sea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#c9654a"/><stop offset=".2" stop-color="#1e5257"/><stop offset="1" stop-color="#081b20"/>
+            </linearGradient>
+            <linearGradient id="s8beach" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#6c5739"/><stop offset="1" stop-color="#3b2d1e"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="252" fill="url(#s8sky)"/>
+          <circle cx="620" cy="236" r="112" fill="#ffcf7a" opacity=".22"/>
+          <circle cx="620" cy="230" r="46" fill="#ffe6a3"/>
+          <!-- storm clouds -->
+          <g fill="#201a3e" opacity=".7">
+            <path d="M0 84 Q90 60 180 86 Q260 70 330 96 Q250 112 150 104 Q70 120 0 104 Z"/>
+            <path d="M460 60 Q560 36 660 64 Q730 54 800 74 V108 Q700 92 620 100 Q540 92 470 84 Z"/>
+          </g>
+          <!-- sea -->
+          <rect y="246" width="800" height="88" fill="url(#s8sea)"/>
+          <g stroke="#ffd27a" stroke-width="2" opacity=".5"><path d="M572 266 H668 M590 280 H650 M606 294 H636 M560 312 H678 M540 336 H700"/></g>
+          <g stroke="#4c9690" stroke-width="2" opacity=".4"><path d="M0 270 Q80 264 160 270 T320 270 M0 310 Q100 302 200 310 T400 310 M480 322 Q560 316 640 322 T800 322"/></g>
+          <!-- beach -->
+          <path d="M0 316 Q210 300 420 312 T800 306 V450 H0 Z" fill="url(#s8beach)"/>
+          <g stroke="#2a1e13" stroke-width="2" opacity=".5"><path d="M0 350 Q200 334 400 346 T800 340 M0 390 Q220 374 440 386 T800 380 M0 426 Q220 410 450 422 T800 416"/></g>
+          <!-- relay tower silhouette left -->
+          <g stroke="#0b1515" stroke-width="6" fill="none" opacity=".9">
+            <path d="M84 350 L110 110 L136 350 M96 350 L114 110 L126 350 M86 168 H134 M78 236 H142 M70 306 H150"/>
+            <path d="M110 110 V62 M100 74 H120 M102 90 H118"/>
+          </g>
+          <circle cx="110" cy="60" r="7" fill="#ff6b6b"/>
+          <path d="M60 350 H170" stroke="#0b1515" stroke-width="8"/>
+          <!-- Matriarch crab -->
+          <g transform="translate(300 128)">
+            <ellipse cx="150" cy="212" rx="150" ry="20" fill="#000" opacity=".45"/>
+            <!-- legs -->
+            <g stroke="#7a2f20" stroke-width="12" fill="none" stroke-linecap="round">
+              <path d="M86 168 Q40 150 18 186 Q8 204 26 216"/><path d="M108 176 Q62 174 48 204 Q44 220 62 228"/>
+              <path d="M214 168 Q260 150 282 186 Q292 204 274 216"/><path d="M192 176 Q238 174 252 204 Q256 220 238 228"/>
+            </g>
+            <g stroke="#a64a2e" stroke-width="9" fill="none" stroke-linecap="round">
+              <path d="M104 184 Q76 190 66 212 Q62 224 76 232"/><path d="M196 184 Q224 190 234 212 Q238 224 224 232"/>
+            </g>
+            <!-- carapace -->
+            <path d="M62 150 Q76 76 150 58 Q224 76 238 150 Q226 192 150 204 Q74 192 62 150 Z" fill="#b54a2b"/>
+            <path d="M84 126 Q110 86 150 76 Q190 86 216 126 Q194 108 150 104 Q106 108 84 126 Z" fill="#e0713f" opacity=".85"/>
+            <g fill="#f1e4c6" opacity=".8"><circle cx="104" cy="140" r="6"/><circle cx="128" cy="120" r="4"/><circle cx="178" cy="124" r="5"/><circle cx="202" cy="150" r="7"/><circle cx="150" cy="168" r="5"/><circle cx="122" cy="176" r="4"/><circle cx="184" cy="178" r="4"/></g>
+            <!-- barnacles / spikes -->
+            <g fill="#32201a"><polygon points="88,94 96,62 110,86"/><polygon points="130,72 142,42 154,70"/><polygon points="176,78 190,50 200,86"/></g>
+            <!-- eyes -->
+            <g fill="#ffd27a"><circle cx="126" cy="92" r="7"/><circle cx="174" cy="92" r="7"/></g>
+            <circle cx="126" cy="92" r="2.5" fill="#2b130c"/><circle cx="174" cy="92" r="2.5" fill="#2b130c"/>
+            <!-- claws -->
+            <path d="M66 156 Q24 112 2 138 Q-12 162 16 182 Q40 190 54 168 Q36 164 32 150 Q44 142 66 172 Z" fill="#c65632"/>
+            <path d="M234 156 Q276 112 298 138 Q312 162 284 182 Q260 190 246 168 Q264 164 268 150 Q256 142 234 172 Z" fill="#c65632"/>
+            <path d="M2 138 Q24 126 40 144 M298 138 Q276 126 260 144" stroke="#f08a56" stroke-width="4" fill="none"/>
+          </g>
+          <!-- boss bar -->
+          <g font-family="ui-monospace,Menlo,monospace">
+            <rect x="170" y="28" width="460" height="48" fill="#071013" opacity=".86" stroke="#ffb347" stroke-opacity=".45"/>
+            <text x="186" y="48" font-size="13" font-weight="700" fill="#ffd27a" letter-spacing="1.5">RUSTCLAW MATRIARCH</text>
+            <text x="614" y="48" text-anchor="end" font-size="9" fill="#ff7d9c" letter-spacing="1">DEFEND THE RELAY</text>
+            <rect x="186" y="57" width="428" height="9" fill="#2a1710"/><rect x="186" y="57" width="316" height="9" fill="#e2654a"/>
+          </g>
+          <!-- ending cards -->
+          <g font-family="ui-monospace,Menlo,monospace" transform="translate(430 344)">
+            <rect x="0" y="0" width="166" height="86" fill="#071013" opacity=".9" stroke="#86d6c5" stroke-opacity=".5"/>
+            <text x="12" y="20" font-size="9" font-weight="700" fill="#86d6c5" letter-spacing="1">ENDING A · EVACUATION</text>
+            <text x="12" y="38" font-size="8" fill="#f1e4c6">“The Old Salt came at dawn.</text>
+            <text x="12" y="51" font-size="8" fill="#f1e4c6">By noon the Cay was empty,</text>
+            <text x="12" y="64" font-size="8" fill="#f1e4c6">and the relay was still humming.”</text>
+            <text x="12" y="79" font-size="7" fill="#93a7a4">STATS · KILLS · CAPS · TIME</text>
+            <rect x="180" y="0" width="166" height="86" fill="#071013" opacity=".9" stroke="#ff7d9c" stroke-opacity=".55"/>
+            <text x="192" y="20" font-size="9" font-weight="700" fill="#ff7d9c" letter-spacing="1">ENDING B · ALL-CLEAR</text>
+            <text x="192" y="38" font-size="8" fill="#f1e4c6">“The Old Salt passed in the night.</text>
+            <text x="192" y="51" font-size="8" fill="#f1e4c6">The Red Tide hit at dawn.</text>
+            <text x="192" y="64" font-size="8" fill="#f1e4c6">Nobody knows who was right.”</text>
+            <text x="192" y="79" font-size="7" fill="#93a7a4">STATS · KILLS · CAPS · TIME</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>
+        <h4>The Red Tide — boss and two endings</h4>
+        <p>Broadcasting wakes the Rustclaw Matriarch: a barnacled, tower-sized crab that rises out of the surf. Kill it to finish the transmission. The epilogue — two different slides, tracked stats, and a note that the Keys remember what you chose — depends on which signal you sent.</p>
+        <div class="meta-row"><span>BOSS · 160 HP, wide melee, cycles around the relay pad</span><span>ENDINGS · EVACUATION vs ALL-CLEAR</span><span>SESSION · 15–20 minutes</span></div>
+      </figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<section id="loop">
+  <h2>Gameplay loop &amp; systems</h2>
+  <table class="loop">
+    <thead><tr><th>Beat</th><th>What the player does</th><th>What it proves</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Arrive</strong></td><td>Walk the pier, read the HUD and compass, find the tracked objective at the bar.</td><td>First-person movement, mouse/arrow look, collisions, interaction prompts, objective tracking.</td></tr>
+      <tr><td><strong>Talk</strong></td><td>Choose options in a branching tree; possibly use the Speech 45 check to get Stimpaks and a warning.</td><td>Dialogue state, skill checks, flags, quest start, autosave.</td></tr>
+      <tr><td><strong>Explore</strong></td><td>Follow the old road past the Coral Court, open the lockbox, read the manifest, meet the Drowned.</td><td>Loot window, inventory, readable lore, enemy aggro, pathfinding, checkpoint.</td></tr>
+      <tr><td><strong>Fight</strong></td><td>Fire, reload, use Stimpaks, or freeze the scene with T.I.D.E. and spend AP on aimed body-part shots.</td><td>Hitscan combat, AI states, AP, hit chances, damage feedback, death and retry.</td></tr>
+      <tr><td><strong>Decide</strong></td><td>Reach Sugarloaf Relay, install the tube, read the manifest on the terminal, choose which signal to send.</td><td>Terminal UI, item-gated interaction, irreversible choice, boss spawn.</td></tr>
+      <tr><td><strong>Finish</strong></td><td>Kill the Matriarch, watch the epilogue for your signal, check your stats.</td><td>Boss fight, ending state, replay hook.</td></tr>
+    </tbody>
+  </table>
+  <h3>Controls</h3>
+  <p class="small" style="font-size:14px;color:#e4dac4"><span class="mono">WASD</span> move · <span class="mono">Mouse / Arrows</span> look · <span class="mono">Left click / Space</span> fire · <span class="mono">R</span> reload · <span class="mono">Q</span> T.I.D.E. targeting · <span class="mono">E</span> interact · <span class="mono">Tab</span> Pelican-Pad · <span class="mono">H</span> Stimpak · <span class="mono">Esc</span> pause / back · <span class="mono">F11</span> fullscreen.</p>
+  <h3>Scope</h3>
+  <p class="small" style="font-size:14px;color:#e4dac4">One 48×48 island map, three named locations, one NPC, five regular enemies and one boss, one lockbox detour, one terminal, two endings, three container pickups, roughly 15–20 minutes to finish. Everything generated in code: no third-party art, audio or game data.</p>
+</section>
+
+<section id="ip">
+  <h2>On Fallout: New Vegas, Rust, and “ripping” assets</h2>
+  <div class="note">
+    <b>What the research turned up.</b> The “new Fallout: New Vegas Rust build” is <span class="mono">slaterain/nv-rs</span>, an open-source (GPL-3.0) reimplementation of the New Vegas engine in Rust. It ships <em>no</em> game files: it runs from your own legally installed copy of Fallout: New Vegas 1.4.0.525, translating the original 32-bit engine function by function (about 11,000 of 47,800 functions rewritten in native Rust so far). Its assets are still Bethesda/Obsidian’s, loaded from your copy.
+  </div>
+  <p style="font-size:14px;color:#e4dac4"><strong>Why this slice doesn’t literally rip it:</strong> copying <span class="mono">nv-rs</span> code would put this project under GPL-3.0 and copying New Vegas meshes, textures, sounds, music, or UI would mean redistributing another company’s game assets — not something a clean ZIP you can hand to anyone should do. So we borrowed the <em>design language</em> (first-person exploration, branching dialogue with speech checks, S.P.E.C.I.A.L.-style stats, AP-based assisted targeting, a wrist computer, terminal choices, epilogue slides) and wrote original Rust systems plus original procedural art. <em>Wasteland Keys</em> is a fan-inspired original work, not affiliated with or endorsed by Bethesda Softworks, Obsidian Entertainment, ZeniMax, or the nv-rs authors.</p>
+  <h3>Technical shape of the slice</h3>
+  <p class="small" style="font-size:14px;color:#e4dac4">Rust 2021 · <span class="mono">macroquad</span> for the window/input/GPU presentation only · a custom 640×360 software raycasting renderer (textured walls, cast floors and ceilings, sky gradient, billboard sprites, distance fog, z-buffered occlusion) · a custom 5×7 bitmap font and every UI screen · procedural 64×64 textures and hand-built pixel-art sprites · zero external asset files. GitHub Actions builds the Windows release on every push; <span class="mono">wasteland-keys.exe</span> is attached to the latest release.</p>
+</section>
+
+<footer>
+  WASTELAND KEYS · STORYBOARD &amp; PITCH · Original fan-inspired work. Fallout and Fallout: New Vegas are trademarks of their respective owners. Built in Rust; source and Windows builds live at github.com/PilotGuy27/wasteland-keys.
+</footer>
+
+</div>
+</body>
+</html>

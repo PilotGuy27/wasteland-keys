@@ -1,4 +1,4 @@
-name: Windows build
+name: Build, test and release
 
 on:
   push:
@@ -13,8 +13,70 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: dtolnay/rust-toolchain@stable
-      - name: Build
-        run: cargo build --release
-      - name: Smoke run
-        run: .\target\release\wasteland-keys.exe
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Build all targets
+        run: cargo build --release --all-targets
+
+      - name: Run headless self-test and render previews
+        run: cargo run --release --bin selftest -- screenshots
+
+      - name: Convert previews to PNG
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          New-Item -ItemType Directory -Force previews | Out-Null
+          Get-ChildItem screenshots/*.bmp | ForEach-Object {
+            $img = [System.Drawing.Image]::FromFile($_.FullName)
+            $out = Join-Path (Resolve-Path previews) ($_.BaseName + ".png")
+            $img.Save($out, [System.Drawing.Imaging.ImageFormat]::Png)
+            $img.Dispose()
+          }
+          Get-ChildItem previews
+
+      - name: Package Windows download
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force pkg/WastelandKeys | Out-Null
+          Copy-Item target/release/wasteland-keys.exe pkg/WastelandKeys/WastelandKeys.exe
+          Copy-Item docs/GAME_README.txt pkg/WastelandKeys/README.txt
+          Compress-Archive -Path pkg/WastelandKeys -DestinationPath WastelandKeys-win64.zip -Force
+          Get-Item WastelandKeys-win64.zip | Select-Object Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WastelandKeys-win64
+          path: WastelandKeys-win64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: previews
+          path: previews/*.png
+
+      - name: Publish or update the v0.1.0 release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "v0.1.0"
+          $title = "Wasteland Keys v0.1.0 - Windows vertical slice"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag WastelandKeys-win64.zip --title $title --notes-file RELEASE_NOTES.md
+          } else {
+            gh release edit $tag --title $title --notes-file RELEASE_NOTES.md
+            gh release upload $tag WastelandKeys-win64.zip --clobber
+          }
+          gh release upload $tag (Get-ChildItem previews/*.png).FullName --clobber
