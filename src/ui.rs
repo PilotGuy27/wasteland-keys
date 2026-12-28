@@ -7,7 +7,10 @@ use crate::canvas::{
     SCREEN_H, SCREEN_W,
 };
 use crate::game::{fmt_time, Game, Mode, Stage, TermPage, AP_MAX, MAG_CAP};
-use crate::render::{horizon_y, project_point, render_scene, CameraView, FOG_COLOR};
+use crate::render::{
+    focal_px, project_point, project_world, render_scene, CameraView, FOG_COLOR,
+};
+use crate::scene;
 use crate::sprites::{SpriteDraw, Spr};
 use crate::textures::{
     FLOOR_ASPHALT, FLOOR_BOARDWALK, FLOOR_GRASS, FLOOR_METAL, FLOOR_SAND, FLOOR_TILE, FLOOR_WATER,
@@ -89,10 +92,10 @@ fn cardinal(deg: f32) -> &'static str {
 // ------------------------------------------------------------ scene drawing
 
 fn build_scene_draws(game: &Game) -> Vec<SpriteDraw> {
-    let mut draws: Vec<SpriteDraw> = Vec::with_capacity(game.world.statics.len() + 12);
-    for s in &game.world.statics {
-        draws.push(SpriteDraw::world(s.spr, s.x, s.y, s.w, s.h, s.z));
-    }
+    // Fixed scenery (palms, signs, tower, wrecks, crates, barrels, pier) is now
+    // real 3D geometry in `game.scene`; only characters and interactables are
+    // billboard sprites.
+    let mut draws: Vec<SpriteDraw> = Vec::with_capacity(game.world.interactables.len() + 12);
     for it in &game.world.interactables {
         match it.kind {
             InteractKind::Container(c) => {
@@ -127,7 +130,7 @@ fn build_scene_draws(game: &Game) -> Vec<SpriteDraw> {
 
 fn render_world(canvas: &mut Canvas, game: &Game, cam: &CameraView) {
     let draws = build_scene_draws(game);
-    render_scene(canvas, &game.world, &game.tex, &game.sprites, cam, &draws, game.time);
+    render_scene(canvas, &game.world, &game.scene, &game.sprites, cam, &draws, game.time);
 }
 
 // ------------------------------------------------------------ public render
@@ -250,7 +253,7 @@ fn draw_title(c: &mut Canvas, _game: &Game, sel: usize) {
     c.rect(0, 334, 640, 26, rgba(3, 8, 11, 182));
     c.rect(0, 334, 640, 1, with_alpha(AMBER, 80));
     c.text(14, 343, "[W/S] SELECT   [ENTER] CONFIRM", AMBER, 1);
-    c.text_right(626, 343, "BUILD 0.1 * WINDOWS", MUTED, 1);
+    c.text_right(626, 343, "BUILD 0.2 * 3D * WINDOWS", MUTED, 1);
 }
 
 fn draw_help(c: &mut Canvas) {
@@ -494,17 +497,14 @@ fn draw_weapon(c: &mut Canvas, game: &Game) {
 }
 
 fn draw_floaters(c: &mut Canvas, game: &Game, cam: &CameraView) {
-    let horizon = horizon_y(cam.look_up);
-    let hf = SCREEN_H as f32;
     for f in &game.floaters {
         let a = (f.ttl / f.total).clamp(0.0, 1.0);
         if a <= 0.02 {
             continue;
         }
-        if let Some((sx, depth)) = project_point(cam, f.wx, f.wy) {
-            let rise = (f.total - f.ttl) * 0.55;
-            let floor_y = horizon + 0.5 * hf / depth;
-            let sy = floor_y - (f.z + rise) * hf / depth;
+        let rise = (f.total - f.ttl) * 0.55;
+        let wz = scene::surface_z(&game.world, f.wx, f.wy) + f.z + rise;
+        if let Some((sx, sy, _depth)) = project_world(cam, &game.world, f.wx, f.wy, wz) {
             let x = sx.round() as i32;
             let y = sy.round() as i32;
             if x > -40 && x < SCREEN_W as i32 + 40 && y > 0 && y < SCREEN_H as i32 + 10 {
@@ -615,22 +615,24 @@ fn draw_tide(c: &mut Canvas, game: &Game, cam: &CameraView, target: usize, part:
     draw_floaters(c, game, cam);
 
     let valid = game.tide_targets();
-    let horizon = horizon_y(cam.look_up);
-    let hf = SCREEN_H as f32;
     // Brackets around every visible target.
     for &idx in &valid {
         if idx >= game.enemies.len() {
             continue;
         }
         let e = &game.enemies[idx];
-        if let Some((sx, depth)) = project_point(cam, e.x, e.y) {
-            let (ew, eh) = e.dims();
-            let hp = eh * hf / depth;
-            let wp = ew.max(0.9) * hf / depth;
-            let floor_y = horizon + 0.5 * hf / depth;
-            let top = floor_y - hp;
+        let (ew, eh) = e.dims();
+        let ground = scene::surface_z(&game.world, e.x, e.y);
+        if let (Some((sx, sy_b, depth)), Some((_, sy_t, _))) = (
+            project_world(cam, &game.world, e.x, e.y, ground),
+            project_world(cam, &game.world, e.x, e.y, ground + eh),
+        ) {
+            let wp = ew * focal_px() / depth.max(0.1);
+            let hp = (sy_b - sy_t).max(8.0);
+            let top = sy_b - hp;
             let left = sx - wp * 0.5;
             let right = sx + wp * 0.5;
+            let floor_y = sy_b;
             let selected = idx == target;
             let color = if selected { GOLD } else { with_alpha(SEAFOAM, 150) };
             bracket(c, left, top, right, floor_y, color, if selected { 20.0 } else { 13.0 }, if selected { 3 } else { 2 });
@@ -1026,9 +1028,9 @@ fn draw_ending(c: &mut Canvas, game: &Game, slide: usize) {
         let disclaimer = "Wasteland Keys is an original fan-inspired work. Not affiliated with or endorsed by Bethesda Softworks, Obsidian Entertainment, ZeniMax Media, or the authors of nv-rs. Every texture, sprite, line of dialogue and system in this slice was made for it in Rust.";
         let mut y = centered_wrapped(c, 320, 154, 64, disclaimer, DIM_BONE, 10);
         y += 8;
-        c.text_center(320, y, "BUILT IN RUST * 640X360 SOFTWARE RAYCASTER", SEAFOAM, 1);
+        c.text_center(320, y, "BUILT IN RUST * 3D SOFTWARE POLYGON ENGINE", SEAFOAM, 1);
         c.text_center(320, y + 14, "PELICAN-PAD 3000 * CORAL CARBINE * T.I.D.E. TARGETING", MUTED, 1);
-        c.text_center(320, y + 28, "WASTELAND KEYS V0.1 * PELICAN CAY, 2287", DIM_AMBER, 1);
+        c.text_center(320, y + 28, "WASTELAND KEYS V0.2 * PELICAN CAY, 2287", DIM_AMBER, 1);
         if (game.time * 2.4).sin() > -0.4 {
             c.text_center(320, 294, "[ENTER] RETURN TO TITLE", AMBER, 1);
         }
@@ -1451,7 +1453,7 @@ fn draw_pad_map(c: &mut Canvas, game: &Game) {
     let places = [("SALTY PELICAN", 11.0f32, 33.0f32), ("CORAL COURT", 24.5, 27.5), ("SUGARLOAF RELAY", 38.5, 12.0)];
     let mut y = 108;
     for (name, wx, wy) in places {
-        let dist = ((wx - game.px).powi(2) + (wy - game.py).powi(2)).sqrt() * 1.5;
+        let dist = ((wx - game.px).powi(2) + (wy - game.py).powi(2)).sqrt();
         c.text(436, y, name, bright, 1);
         c.text_right(604, y, &format!("{:.0} M", dist), dimc, 1);
         y += 12;

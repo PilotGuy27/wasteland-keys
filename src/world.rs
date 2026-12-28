@@ -12,7 +12,7 @@ use crate::textures::{
 pub const MAP_W: usize = 48;
 pub const MAP_H: usize = 48;
 
-pub const PLAYER_SPAWN: (f32, f32) = (10.5, 37.4);
+pub const PLAYER_SPAWN: (f32, f32) = (10.5, 39.8);
 pub const PLAYER_START_YAW: f32 = -std::f32::consts::FRAC_PI_2;
 
 #[derive(Clone)]
@@ -311,8 +311,8 @@ impl World {
                 spr: Spr::Mama,
                 x: 11.0,
                 y: 32.62,
-                w: 0.70,
-                h: 1.02,
+                w: 1.24,
+                h: 1.86,
                 z: 0.0,
                 prompt: "TALK TO MAMA MARLIN",
             },
@@ -321,8 +321,8 @@ impl World {
                 spr: Spr::Cooler,
                 x: 8.8,
                 y: 36.45,
-                w: 0.56,
-                h: 0.42,
+                w: 0.74,
+                h: 0.55,
                 z: 0.0,
                 prompt: "SEARCH BEACH COOLER",
             },
@@ -331,8 +331,8 @@ impl World {
                 spr: Spr::Lockbox,
                 x: 26.5,
                 y: 26.36,
-                w: 0.60,
-                h: 0.45,
+                w: 0.74,
+                h: 0.55,
                 z: 0.0,
                 prompt: "SEARCH MOTEL LOCKBOX",
             },
@@ -341,8 +341,8 @@ impl World {
                 spr: Spr::Terminal,
                 x: 38.5,
                 y: 10.34,
-                w: 0.63,
-                h: 0.82,
+                w: 0.68,
+                h: 0.90,
                 z: 0.0,
                 prompt: "USE SUGARLOAF TERMINAL",
             },
@@ -351,8 +351,8 @@ impl World {
                 spr: Spr::Footlocker,
                 x: 40.2,
                 y: 12.7,
-                w: 0.60,
-                h: 0.45,
+                w: 0.74,
+                h: 0.55,
                 z: 0.0,
                 prompt: "SEARCH RELAY FOOTLOCKER",
             },

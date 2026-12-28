@@ -8,6 +8,7 @@ use crate::canvas::{
     SCREEN_W,
 };
 use crate::render::{horizon_y, CameraView};
+use crate::scene::{self, Scene};
 use crate::sprites::{gun_sprite, Spr, Sprites};
 use crate::textures::Textures;
 use crate::world::{
@@ -262,9 +263,9 @@ impl Enemy {
 
     pub fn dims(&self) -> (f32, f32) {
         match self.kind {
-            EnemyKind::Drowned => (0.62, 0.96),
-            EnemyKind::Rustclaw => (1.12, 0.86),
-            EnemyKind::Matriarch => (2.3, 1.65),
+            EnemyKind::Drowned => (1.24, 1.90),
+            EnemyKind::Rustclaw => (1.62, 1.23),
+            EnemyKind::Matriarch => (3.05, 2.32),
         }
     }
 
@@ -286,9 +287,9 @@ impl Enemy {
 
     pub fn float_height(&self) -> f32 {
         match self.kind {
-            EnemyKind::Drowned => 0.9,
-            EnemyKind::Rustclaw => 0.85,
-            EnemyKind::Matriarch => 1.6,
+            EnemyKind::Drowned => 1.95,
+            EnemyKind::Rustclaw => 1.20,
+            EnemyKind::Matriarch => 2.35,
         }
     }
 }
@@ -327,6 +328,7 @@ pub struct Game {
     pub world: World,
     pub tex: Textures,
     pub sprites: Sprites,
+    pub scene: Scene,
     pub gun: Canvas,
     pub canvas: Canvas,
     pub mode: Mode,
@@ -386,12 +388,14 @@ impl Game {
         let world = World::new();
         let tex = Textures::build();
         let sprites = Sprites::build();
+        let scene = scene::build(&world, &tex, &sprites);
         let gun = gun_sprite();
         let canvas = Canvas::new(SCREEN_W, SCREEN_H);
         let mut g = Game {
             world,
             tex,
             sprites,
+            scene,
             gun,
             canvas,
             mode: Mode::Title { sel: 0 },
@@ -1009,7 +1013,7 @@ impl Game {
             let dx = it.x - self.px;
             let dy = it.y - self.py;
             let dist = (dx * dx + dy * dy).sqrt();
-            if dist > 2.35 {
+            if dist > 4.0 {
                 continue;
             }
             if dist > 0.85 {

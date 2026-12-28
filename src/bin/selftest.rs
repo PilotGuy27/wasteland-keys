@@ -386,9 +386,9 @@ fn screenshots(dir: &PathBuf) {
     g.kills = 0;
     g.shots = 0;
     g.px = 11.0;
-    g.py = 34.7;
+    g.py = 36.6;
     g.yaw = -std::f32::consts::FRAC_PI_2;
-    g.look_up = 0.02;
+    g.look_up = -0.03;
     g.zone = "SALTY PELICAN".to_string();
     g.toasts.clear();
     shot(&mut g, dir, "04_salty_pelican.bmp");
@@ -426,8 +426,8 @@ fn screenshots(dir: &PathBuf) {
         e.aggro = false;
         e.dead_timer = 0.0;
         e.hp = e.max_hp;
-        e.x = 24.2;
-        e.y = 32.6;
+        e.x = 22.8;
+        e.y = 32.4;
     }
     shot(&mut g, dir, "06_coral_court.bmp");
 

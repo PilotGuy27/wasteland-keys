@@ -1,17 +1,31 @@
-//! Software first-person renderer: textured DDA walls, cast floors and
-//! ceilings, an animated procedural sunset sky, z-buffered billboards and fog.
+//! Software 3D renderer for Wasteland Keys.
+//!
+//! Geometry is transformed by a real perspective camera, clipped against the
+//! near plane and rasterised with a depth buffer, perspective-correct texture
+//! mapping, per-vertex sun/lamp lighting, distance haze, ground decals, glowing
+//! lamps, depth-tested billboards, bloom and a 1.5x supersampled downsample.
+//! The result still lands in the 640x360 framebuffer so every UI screen and the
+//! headless self-test remain pixel-identical to the game window.
 
-use crate::canvas::{mix, rgb, shade, with_alpha, Canvas, SCREEN_H, SCREEN_W};
-use crate::sprites::{SpriteDraw, Sprites};
-use crate::textures::{
-    Textures, FLOOR_METAL, FLOOR_TILE, FLOOR_WATER, TEX,
+use crate::canvas::{
+    alpha, blue, green, mix, red, rgb, Canvas, SCREEN_H, SCREEN_W,
 };
+use crate::scene::{self, Scene, Tri, EYE_HEIGHT};
+use crate::sprites::{SpriteDraw, Sprites};
 use crate::world::World;
 
-pub const FOV: f32 = 0.68;
-pub const FOG_COLOR: u32 = rgb(238, 160, 106);
+pub const FOV: f32 = 0.68; // legacy horizontal half-plane, kept for layout math
+pub const FOG_COLOR: u32 = rgb(232, 154, 104);
+/// Horizontal field of view (75 degrees), close to the modern Fallout games.
+pub const FOV_H: f32 = 1.309;
+/// How much of `CameraView::look_up` becomes real camera pitch.
+pub const PITCH_SCALE: f32 = 0.42;
+
+const RW: usize = 960;
+const RH: usize = 540;
 const SUN_AZ: f32 = -2.02;
-const SUN_EL: f32 = 0.115;
+const SUN_EL: f32 = 0.26;
+const NEAR: f32 = 0.09;
 
 #[derive(Clone, Copy, Debug)]
 pub struct CameraView {
@@ -29,19 +43,73 @@ impl CameraView {
 }
 
 #[inline]
+pub fn focal_px() -> f32 {
+    (SCREEN_W as f32 * 0.5) / (FOV_H * 0.5).tan()
+}
+
+#[inline]
 pub fn horizon_y(look_up: f32) -> f32 {
-    SCREEN_H as f32 * 0.5 + look_up.clamp(-0.65, 0.65) * 100.0
+    let pitch = look_up.clamp(-0.65, 0.65) * PITCH_SCALE;
+    SCREEN_H as f32 * 0.5 + focal_px() * pitch.tan()
+}
+
+#[derive(Clone, Copy)]
+struct Basis {
+    right: [f32; 3],
+    up: [f32; 3],
+    fwd: [f32; 3],
+    eye: [f32; 3],
+    focal: f32,
+    cx: f32,
+    cy: f32,
+}
+
+fn basis_for(cam: &CameraView, world: &World, rw: f32, rh: f32) -> Basis {
+    let pitch = cam.look_up.clamp(-0.65, 0.65) * PITCH_SCALE;
+    let (sp, cp) = pitch.sin_cos();
+    let (sy, cy) = cam.yaw.sin_cos();
+    let hf = [cy, sy, 0.0];
+    let right = [-sy, cy, 0.0];
+    let up0 = [0.0, 0.0, 1.0];
+    let fwd = [hf[0] * cp + up0[0] * sp, hf[1] * cp + up0[1] * sp, up0[2] * cp + up0[2] * sp];
+    let up = [up0[0] * cp - hf[0] * sp, up0[1] * cp - hf[1] * sp, up0[2] * cp - hf[2] * sp];
+    let eye_z = scene::surface_z(world, cam.x, cam.y) + EYE_HEIGHT;
+    Basis {
+        right,
+        up,
+        fwd,
+        eye: [cam.x, cam.y, eye_z],
+        focal: focal_px() * (rw / SCREEN_W as f32),
+        cx: rw * 0.5,
+        cy: rh * 0.5,
+    }
 }
 
 #[inline]
-fn direction(yaw: f32) -> (f32, f32) {
-    (yaw.cos(), yaw.sin())
+fn project_basis(b: &Basis, wx: f32, wy: f32, wz: f32) -> Option<(f32, f32, f32)> {
+    let dx = wx - b.eye[0];
+    let dy = wy - b.eye[1];
+    let dz = wz - b.eye[2];
+    let depth = dx * b.fwd[0] + dy * b.fwd[1] + dz * b.fwd[2];
+    if depth <= 0.05 {
+        return None;
+    }
+    let lateral = dx * b.right[0] + dy * b.right[1] + dz * b.right[2];
+    let vertical = dx * b.up[0] + dy * b.up[1] + dz * b.up[2];
+    Some((b.cx + b.focal * lateral / depth, b.cy - b.focal * vertical / depth, depth))
 }
 
-#[inline]
-fn plane_vec(yaw: f32) -> (f32, f32) {
-    // Camera right is (-sin, cos) in this y-down tile space.
-    (-yaw.sin() * FOV, yaw.cos() * FOV)
+/// Projects a world point into the 640x360 UI coordinate space.
+pub fn project_point(cam: &CameraView, world: &World, wx: f32, wy: f32) -> Option<(f32, f32)> {
+    let wz = scene::surface_z(world, wx, wy);
+    let b = basis_for(cam, world, SCREEN_W as f32, SCREEN_H as f32);
+    project_basis(&b, wx, wy, wz).map(|(sx, _, depth)| (sx, depth))
+}
+
+/// Full 3D projection used for floating combat text, target brackets and glows.
+pub fn project_world(cam: &CameraView, world: &World, wx: f32, wy: f32, wz: f32) -> Option<(f32, f32, f32)> {
+    let b = basis_for(cam, world, SCREEN_W as f32, SCREEN_H as f32);
+    project_basis(&b, wx, wy, wz)
 }
 
 #[inline]
@@ -52,13 +120,14 @@ fn wrap_pi(mut a: f32) -> f32 {
 }
 
 fn sky_gradient(e: f32) -> u32 {
-    const STOPS: [(f32, u32); 6] = [
-        (0.00, rgb(238, 160, 106)),
-        (0.08, rgb(252, 186, 112)),
-        (0.20, rgb(212, 104, 114)),
-        (0.42, rgb(92, 62, 118)),
-        (0.72, rgb(24, 32, 74)),
-        (1.00, rgb(12, 18, 46)),
+    const STOPS: [(f32, u32); 7] = [
+        (0.00, rgb(240, 158, 102)),
+        (0.055, rgb(250, 182, 112)),
+        (0.14, rgb(226, 118, 112)),
+        (0.28, rgb(136, 74, 122)),
+        (0.48, rgb(62, 48, 104)),
+        (0.74, rgb(24, 32, 78)),
+        (1.00, rgb(10, 18, 48)),
     ];
     if e <= STOPS[0].0 {
         return STOPS[0].1;
@@ -75,338 +144,793 @@ fn sky_gradient(e: f32) -> u32 {
 /// Sunset sky for an azimuth and elevation (0 = horizon, 1 = overhead).
 pub fn sky_color(az: f32, e: f32) -> u32 {
     let mut col = sky_gradient(e);
-    // Layered stratus clouds; continuous across the azimuth wrap.
-    if e > 0.03 && e < 0.52 {
+    // Layered stratus bands with two octaves of continuous wobble.
+    if e > 0.025 && e < 0.60 {
         let u = az.cos();
         let v = az.sin();
         let wob = (u * 5.0 + v * 3.0).sin() * 0.9
             + (v * 7.0 - u * 2.0).sin() * 0.45
-            + (u * 11.0 + v * 13.0).sin() * 0.2;
-        let s = (e * 31.0 + wob * 2.1 + 0.7).sin();
-        let lift = ((e - 0.03) / 0.06).clamp(0.0, 1.0);
-        let fade = ((0.52 - e) / 0.16).clamp(0.0, 1.0);
-        let cov = ((s - 0.16) / 0.55).clamp(0.0, 1.0) * lift * fade;
+            + (u * 11.0 + v * 13.0).sin() * 0.2
+            + (u * 19.0 - v * 17.0).sin() * 0.08;
+        let s = (e * 27.0 + wob * 2.3 + 0.7).sin();
+        let lift = ((e - 0.025) / 0.05).clamp(0.0, 1.0);
+        let fade = ((0.60 - e) / 0.18).clamp(0.0, 1.0);
+        let cov = ((s - 0.10) / 0.52).clamp(0.0, 1.0) * lift * fade;
         if cov > 0.01 {
-            let warm = (1.0 - e / 0.44).clamp(0.0, 1.0);
-            let cloud_col = mix(rgb(58, 44, 86), rgb(252, 148, 102), warm * 0.85);
-            col = mix(col, cloud_col, cov * 0.58);
+            let warm = (1.0 - e / 0.48).clamp(0.0, 1.0);
+            let cloud_col = mix(rgb(54, 40, 84), rgb(252, 146, 104), warm * 0.90);
+            col = mix(col, cloud_col, cov * 0.62);
+            if s > 0.62 && e < 0.17 {
+                col = mix(col, rgb(255, 194, 130), (s - 0.62) * 0.9);
+            }
         }
     }
     // Sun disc and warm haze.
     let daz = wrap_pi(az - SUN_AZ);
     let de = (e - SUN_EL) * 1.9;
     let d = (daz * daz + de * de).sqrt();
-    if d < 0.36 {
-        let glow = (0.12 / (d + 0.03)).min(0.78) * (1.0 - d / 0.36).max(0.0);
-        col = mix(col, rgb(255, 206, 132), glow);
-        if d < 0.058 {
-            let t = (d / 0.058).clamp(0.0, 1.0);
-            col = mix(rgb(255, 247, 216), col, t * t);
+    if d < 0.44 {
+        let glow = (0.15 / (d + 0.025)).min(0.86) * (1.0 - d / 0.44).max(0.0);
+        col = mix(col, rgb(255, 202, 132), glow);
+        if d < 0.060 {
+            let t = (d / 0.060).clamp(0.0, 1.0);
+            col = mix(rgb(255, 248, 218), col, t * t);
         }
     }
     col
 }
 
-/// Projects a world point into screen space. Returns (screen_x, depth) when in front.
-pub fn project_point(cam: &CameraView, wx: f32, wy: f32) -> Option<(f32, f32)> {
-    let (dx, dy) = direction(cam.yaw);
-    let (px, py) = plane_vec(cam.yaw);
-    let det = px * dy - dx * py;
-    if det.abs() < 1e-6 {
-        return None;
-    }
-    let inv = 1.0 / det;
-    let rx = wx - cam.x;
-    let ry = wy - cam.y;
-    let tx = inv * (dy * rx - dx * ry);
-    let ty = inv * (-py * rx + px * ry);
-    if ty <= 0.06 {
-        return None;
-    }
-    let sx = SCREEN_W as f32 * 0.5 * (1.0 + tx / ty);
-    Some((sx, ty))
+struct Frame {
+    w: usize,
+    h: usize,
+    col: Vec<u32>,
+    z: Vec<f32>,
 }
 
-/// Renders the full 3D view into `canvas`. `statics` supplies non-dynamic billboards.
-pub fn render_scene(
-    canvas: &mut Canvas,
-    world: &World,
-    tex: &Textures,
-    sprites: &Sprites,
-    cam: &CameraView,
-    statics: &[SpriteDraw],
+impl Frame {
+    fn new(w: usize, h: usize) -> Self {
+        Frame { w, h, col: vec![0xFF00_0000; w * h], z: vec![f32::INFINITY; w * h] }
+    }
+}
+
+#[derive(Clone, Copy)]
+struct CV {
+    x: f32,
+    y: f32,
+    z: f32,
+    u: f32,
+    v: f32,
+    r: f32,
+    g: f32,
+    b: f32,
+}
+
+impl CV {
+    fn lerp(&self, o: &CV, t: f32) -> CV {
+        CV {
+            x: self.x + (o.x - self.x) * t,
+            y: self.y + (o.y - self.y) * t,
+            z: self.z + (o.z - self.z) * t,
+            u: self.u + (o.u - self.u) * t,
+            v: self.v + (o.v - self.v) * t,
+            r: self.r + (o.r - self.r) * t,
+            g: self.g + (o.g - self.g) * t,
+            b: self.b + (o.b - self.b) * t,
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+struct SV {
+    x: f32,
+    y: f32,
+    iz: f32,
+    uiz: f32,
+    viz: f32,
+    riz: f32,
+    giz: f32,
+    biz: f32,
+}
+
+fn to_view(b: &Basis, p: [f32; 3], uv: [f32; 2], c: [f32; 3]) -> CV {
+    let dx = p[0] - b.eye[0];
+    let dy = p[1] - b.eye[1];
+    let dz = p[2] - b.eye[2];
+    CV {
+        x: dx * b.right[0] + dy * b.right[1] + dz * b.right[2],
+        y: dx * b.up[0] + dy * b.up[1] + dz * b.up[2],
+        z: dx * b.fwd[0] + dy * b.fwd[1] + dz * b.fwd[2],
+        u: uv[0],
+        v: uv[1],
+        r: c[0],
+        g: c[1],
+        b: c[2],
+    }
+}
+
+fn clip_near(poly: &[CV]) -> Vec<CV> {
+    let mut out: Vec<CV> = Vec::with_capacity(5);
+    for i in 0..poly.len() {
+        let a = &poly[i];
+        let b = &poly[(i + 1) % poly.len()];
+        let ain = a.z >= NEAR;
+        let bin = b.z >= NEAR;
+        if ain {
+            out.push(*a);
+        }
+        if ain != bin {
+            let t = (NEAR - a.z) / (b.z - a.z);
+            out.push(a.lerp(b, t));
+        }
+    }
+    out
+}
+
+fn project_view(b: &Basis, v: &CV) -> SV {
+    let iz = 1.0 / v.z;
+    SV {
+        x: b.cx + b.focal * v.x * iz,
+        y: b.cy - b.focal * v.y * iz,
+        iz,
+        uiz: v.u * iz,
+        viz: v.v * iz,
+        riz: v.r * iz,
+        giz: v.g * iz,
+        biz: v.b * iz,
+    }
+}
+
+#[inline]
+fn edge(ax: f32, ay: f32, bx: f32, by: f32, px: f32, py: f32) -> f32 {
+    (px - ax) * (by - ay) - (py - ay) * (bx - ax)
+}
+
+fn sample_tex(tex: &Canvas, u: f32, v: f32, cutout: bool) -> Option<[f32; 3]> {
+    let tw = tex.w as f32;
+    let th = tex.h as f32;
+    let uu = u - u.floor();
+    let vv = v - v.floor();
+    if cutout {
+        let x = ((uu * tw) as i32).clamp(0, tex.w as i32 - 1) as usize;
+        let y = ((vv * th) as i32).clamp(0, tex.h as i32 - 1) as usize;
+        let p = tex.px[y * tex.w + x];
+        if alpha(p) < 128 {
+            return None;
+        }
+        return Some([red(p) as f32 / 255.0, green(p) as f32 / 255.0, blue(p) as f32 / 255.0]);
+    }
+    let fx = uu * tw - 0.5;
+    let fy = vv * th - 0.5;
+    let x0 = fx.floor() as i32;
+    let y0 = fy.floor() as i32;
+    let tx = fx - x0 as f32;
+    let ty = fy - y0 as f32;
+    let xa = x0.rem_euclid(tex.w as i32) as usize;
+    let xb = (x0 + 1).rem_euclid(tex.w as i32) as usize;
+    let ya = y0.rem_euclid(tex.h as i32) as usize;
+    let yb = (y0 + 1).rem_euclid(tex.h as i32) as usize;
+    let p00 = tex.px[ya * tex.w + xa];
+    let p10 = tex.px[ya * tex.w + xb];
+    let p01 = tex.px[yb * tex.w + xa];
+    let p11 = tex.px[yb * tex.w + xb];
+    let r0 = red(p00) as f32 + (red(p10) as f32 - red(p00) as f32) * tx;
+    let r1 = red(p01) as f32 + (red(p11) as f32 - red(p01) as f32) * tx;
+    let g0 = green(p00) as f32 + (green(p10) as f32 - green(p00) as f32) * tx;
+    let g1 = green(p01) as f32 + (green(p11) as f32 - green(p01) as f32) * tx;
+    let b0 = blue(p00) as f32 + (blue(p10) as f32 - blue(p00) as f32) * tx;
+    let b1 = blue(p01) as f32 + (blue(p11) as f32 - blue(p01) as f32) * tx;
+    Some([
+        (r0 + (r1 - r0) * ty) / 255.0,
+        (g0 + (g1 - g0) * ty) / 255.0,
+        (b0 + (b1 - b0) * ty) / 255.0,
+    ])
+}
+
+fn draw_triangle(
+    frame: &mut Frame,
+    b: &Basis,
+    scene: &Scene,
+    tri: &Tri,
     time: f32,
+    sun_sx: Option<f32>,
 ) {
+    let pts = [
+        to_view(b, tri.v[0].p, tri.v[0].uv, tri.v[0].c),
+        to_view(b, tri.v[1].p, tri.v[1].uv, tri.v[1].c),
+        to_view(b, tri.v[2].p, tri.v[2].uv, tri.v[2].c),
+    ];
+    let clipped = clip_near(&pts);
+    if clipped.len() < 3 {
+        return;
+    }
+    let tex = &scene.texs[tri.tex as usize];
+    let fog_c = [red(FOG_COLOR) as f32 / 255.0, green(FOG_COLOR) as f32 / 255.0, blue(FOG_COLOR) as f32 / 255.0];
+    for k in 1..clipped.len() - 1 {
+        let a = project_view(b, &clipped[0]);
+        let mut bb = project_view(b, &clipped[k]);
+        let mut cc = project_view(b, &clipped[k + 1]);
+        let area = (bb.x - a.x) * (cc.y - a.y) - (bb.y - a.y) * (cc.x - a.x);
+        if area.abs() < 1e-4 {
+            continue;
+        }
+        if area < 0.0 {
+            std::mem::swap(&mut bb, &mut cc);
+        }
+        let area = area.abs();
+        let min_x = a.x.min(bb.x).min(cc.x).floor().max(0.0) as i32;
+        let max_x = a.x.max(bb.x).max(cc.x).ceil().min((frame.w - 1) as f32) as i32;
+        let min_y = a.y.min(bb.y).min(cc.y).floor().max(0.0) as i32;
+        let max_y = a.y.max(bb.y).max(cc.y).ceil().min((frame.h - 1) as f32) as i32;
+        if min_x > max_x || min_y > max_y {
+            continue;
+        }
+        let inv_area = 1.0 / area;
+        let w = frame.w;
+        for py in min_y..=max_y {
+            let fy = py as f32 + 0.5;
+            let row = py as usize * w;
+            for px in min_x..=max_x {
+                let fx = px as f32 + 0.5;
+                let w0 = edge(bb.x, bb.y, cc.x, cc.y, fx, fy) * inv_area;
+                if w0 < -1e-4 {
+                    continue;
+                }
+                let w1 = edge(cc.x, cc.y, a.x, a.y, fx, fy) * inv_area;
+                if w1 < -1e-4 {
+                    continue;
+                }
+                let w2 = edge(a.x, a.y, bb.x, bb.y, fx, fy) * inv_area;
+                if w2 < -1e-4 {
+                    continue;
+                }
+                let iz = w0 * a.iz + w1 * bb.iz + w2 * cc.iz;
+                if iz <= 1e-6 {
+                    continue;
+                }
+                let depth = 1.0 / iz;
+                let idx = row + px as usize;
+                if depth >= frame.z[idx] {
+                    continue;
+                }
+                let mut u = (w0 * a.uiz + w1 * bb.uiz + w2 * cc.uiz) * depth;
+                let mut v = (w0 * a.viz + w1 * bb.viz + w2 * cc.viz) * depth;
+                let r = (w0 * a.riz + w1 * bb.riz + w2 * cc.riz) * depth;
+                let g = (w0 * a.giz + w1 * bb.giz + w2 * cc.giz) * depth;
+                let bl = (w0 * a.biz + w1 * bb.biz + w2 * cc.biz) * depth;
+                if tri.anim == 1 {
+                    u += time * 0.020;
+                    v += time * 0.011;
+                }
+                let tcol = match sample_tex(tex, u, v, tri.cutout) {
+                    Some(c) => c,
+                    None => continue,
+                };
+                let mut cr = tcol[0] * r;
+                let mut cg = tcol[1] * g;
+                let mut cb = tcol[2] * bl;
+                if tri.anim == 1 {
+                    // Warm sun path glittering across the moving swell.
+                    if let Some(sx) = sun_sx {
+                        let dx = (px as f32 - sx) / (frame.w as f32 * 0.17);
+                        let shimmer = ((u * 37.0 + v * 53.0 + time * 2.6).sin() * 0.5 + 0.5).powf(3.0);
+                        let glint = (-dx * dx * 2.4).exp() * (0.28 + 0.72 * shimmer);
+                        cr += glint * 0.82;
+                        cg += glint * 0.52;
+                        cb += glint * 0.26;
+                    }
+                }
+                let mut fog = (1.0 - (-(depth - 8.0).max(0.0) * 0.026).exp()).clamp(0.0, 0.86);
+                fog *= 1.0 - tri.emissive * 0.86;
+                cr = cr + (fog_c[0] - cr) * fog;
+                cg = cg + (fog_c[1] - cg) * fog;
+                cb = cb + (fog_c[2] - cb) * fog;
+                frame.col[idx] = rgb(
+                    (cr.clamp(0.0, 1.0) * 255.0) as u8,
+                    (cg.clamp(0.0, 1.0) * 255.0) as u8,
+                    (cb.clamp(0.0, 1.0) * 255.0) as u8,
+                );
+                frame.z[idx] = depth;
+            }
+        }
+    }
+}
+
+fn fill_sky(frame: &mut Frame, b: &Basis, time: f32) {
+    let sw = RW / 2;
+    let sh = RH / 2;
+    let sb = Basis { focal: b.focal * 0.5, cx: sw as f32 * 0.5, cy: sh as f32 * 0.5, ..*b };
+    let mut small = vec![0u32; sw * sh];
+    for y in 0..sh {
+        let ndc_y = (sb.cy - (y as f32 + 0.5)) / sb.focal;
+        for x in 0..sw {
+            let ndc_x = (x as f32 + 0.5 - sb.cx) / sb.focal;
+            let rx = sb.fwd[0] + sb.right[0] * ndc_x + sb.up[0] * ndc_y;
+            let ry = sb.fwd[1] + sb.right[1] * ndc_x + sb.up[1] * ndc_y;
+            let rz = sb.fwd[2] + sb.right[2] * ndc_x + sb.up[2] * ndc_y;
+            let l = (rx * rx + ry * ry + rz * rz).sqrt().max(1e-6);
+            let ez = (rz / l).clamp(-1.0, 1.0);
+            let col = if ez >= 0.0 {
+                let az = ry.atan2(rx);
+                let e = ez.asin();
+                let mut c = sky_color(az, e);
+                // Warm haze right on the horizon.
+                let haze = (1.0 - e / 0.10).clamp(0.0, 1.0);
+                c = mix(c, FOG_COLOR, haze * 0.38);
+                c
+            } else {
+                let t = (-ez * 5.0).clamp(0.0, 1.0);
+                mix(rgb(24, 52, 58), rgb(12, 34, 42), t)
+            };
+            small[y * sw + x] = col;
+        }
+    }
+    let _ = time;
+    for y in 0..frame.h {
+        let sy = (y / 2).min(sh - 1);
+        let row = y * frame.w;
+        for x in 0..frame.w {
+            let sx = (x / 2).min(sw - 1);
+            frame.col[row + x] = small[sy * sw + sx];
+        }
+    }
+}
+
+fn draw_shadow_decals(frame: &mut Frame, b: &Basis, scene: &Scene) {
+    let tex = &scene.texs[scene.shadow_tex as usize];
+    let mut list: Vec<(f32, usize)> = scene
+        .shadows
+        .iter()
+        .enumerate()
+        .filter_map(|(i, s)| {
+            let dx = s.x - b.eye[0];
+            let dy = s.y - b.eye[1];
+            let depth = dx * b.fwd[0] + dy * b.fwd[1];
+            if depth > 0.3 && depth < 55.0 {
+                Some((depth, i))
+            } else {
+                None
+            }
+        })
+        .collect();
+    list.sort_by(|a, c| c.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
+    for (_, si) in list {
+        let s = scene.shadows[si];
+        let corners = [
+            [s.x - s.rx, s.y - s.ry, s.z],
+            [s.x + s.rx, s.y - s.ry, s.z],
+            [s.x + s.rx, s.y + s.ry, s.z],
+            [s.x - s.rx, s.y + s.ry, s.z],
+        ];
+        let uvs = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
+        let mut poly: Vec<CV> = Vec::with_capacity(4);
+        for i in 0..4 {
+            poly.push(to_view(b, corners[i], uvs[i], [1.0, 1.0, 1.0]));
+        }
+        let clipped = clip_near(&poly);
+        if clipped.len() < 3 {
+            continue;
+        }
+        for k in 1..clipped.len() - 1 {
+            let a = project_view(b, &clipped[0]);
+            let mut bb = project_view(b, &clipped[k]);
+            let mut cc = project_view(b, &clipped[k + 1]);
+            let mut area = (bb.x - a.x) * (cc.y - a.y) - (bb.y - a.y) * (cc.x - a.x);
+            if area.abs() < 1e-4 {
+                continue;
+            }
+            if area < 0.0 {
+                std::mem::swap(&mut bb, &mut cc);
+                area = -area;
+            }
+            let inv_area = 1.0 / area;
+            let min_x = a.x.min(bb.x).min(cc.x).floor().max(0.0) as i32;
+            let max_x = a.x.max(bb.x).max(cc.x).ceil().min((frame.w - 1) as f32) as i32;
+            let min_y = a.y.min(bb.y).min(cc.y).floor().max(0.0) as i32;
+            let max_y = a.y.max(bb.y).max(cc.y).ceil().min((frame.h - 1) as f32) as i32;
+            for py in min_y..=max_y {
+                let fy = py as f32 + 0.5;
+                for px in min_x..=max_x {
+                    let fx = px as f32 + 0.5;
+                    let w0 = edge(bb.x, bb.y, cc.x, cc.y, fx, fy) * inv_area;
+                    if w0 < 0.0 {
+                        continue;
+                    }
+                    let w1 = edge(cc.x, cc.y, a.x, a.y, fx, fy) * inv_area;
+                    if w1 < 0.0 {
+                        continue;
+                    }
+                    let w2 = 1.0 - w0 - w1;
+                    if w2 < 0.0 {
+                        continue;
+                    }
+                    let iz = w0 * a.iz + w1 * bb.iz + w2 * cc.iz;
+                    if iz <= 1e-6 {
+                        continue;
+                    }
+                    let depth = 1.0 / iz;
+                    let idx = py as usize * frame.w + px as usize;
+                    if depth >= frame.z[idx] + 0.03 {
+                        continue;
+                    }
+                    let u = (w0 * a.uiz + w1 * bb.uiz + w2 * cc.uiz) * depth;
+                    let v = (w0 * a.viz + w1 * bb.viz + w2 * cc.viz) * depth;
+                    let t = match sample_tex(tex, u, v, false) {
+                        Some(c) => c,
+                        None => continue,
+                    };
+                    let a_mul = t[0] * s.strength;
+                    if a_mul <= 0.004 {
+                        continue;
+                    }
+                    frame.col[idx] = blend_col(frame.col[idx], rgb(5, 10, 14), a_mul);
+                }
+            }
+        }
+    }
+}
+
+#[inline]
+fn blend_col(dst: u32, src: u32, a: f32) -> u32 {
+    let a = a.clamp(0.0, 1.0);
+    let inv = 1.0 - a;
+    rgb(
+        (red(src) as f32 * a + red(dst) as f32 * inv) as u8,
+        (green(src) as f32 * a + green(dst) as f32 * inv) as u8,
+        (blue(src) as f32 * a + blue(dst) as f32 * inv) as u8,
+    )
+}
+
+#[inline]
+fn add_col(dst: u32, r: f32, g: f32, b: f32) -> u32 {
+    rgb(
+        (red(dst) as f32 + r * 255.0).clamp(0.0, 255.0) as u8,
+        (green(dst) as f32 + g * 255.0).clamp(0.0, 255.0) as u8,
+        (blue(dst) as f32 + b * 255.0).clamp(0.0, 255.0) as u8,
+    )
+}
+
+fn draw_glows(frame: &mut Frame, b: &Basis, scene: &Scene) {
+    for gl in &scene.glows {
+        let (sx, sy, depth) = match project_basis(b, gl.x, gl.y, gl.z) {
+            Some(v) => v,
+            None => continue,
+        };
+        if depth < 0.25 || depth > 90.0 {
+            continue;
+        }
+        let rp = gl.radius * b.focal / depth;
+        if rp < 1.0 {
+            continue;
+        }
+        let x0 = (sx - rp).floor().max(0.0) as i32;
+        let x1 = (sx + rp).ceil().min((frame.w - 1) as f32) as i32;
+        let y0 = (sy - rp).floor().max(0.0) as i32;
+        let y1 = (sy + rp).ceil().min((frame.h - 1) as f32) as i32;
+        if x0 > x1 || y0 > y1 {
+            continue;
+        }
+        let cr = red(gl.color) as f32 / 255.0;
+        let cg = green(gl.color) as f32 / 255.0;
+        let cb = blue(gl.color) as f32 / 255.0;
+        let fog = (1.0 - (-(depth - 10.0).max(0.0) * 0.02).exp()).clamp(0.0, 0.7);
+        for py in y0..=y1 {
+            let dy = (py as f32 + 0.5 - sy) / rp;
+            for px in x0..=x1 {
+                let dx = (px as f32 + 0.5 - sx) / rp;
+                let d2 = dx * dx + dy * dy;
+                if d2 >= 1.0 {
+                    continue;
+                }
+                let idx = py as usize * frame.w + px as usize;
+                if frame.z[idx] + 0.35 < depth {
+                    continue;
+                }
+                let k = (1.0 - d2).powf(2.2) * gl.strength * (1.0 - fog);
+                if k > 0.003 {
+                    frame.col[idx] = add_col(frame.col[idx], cr * k, cg * k, cb * k);
+                }
+            }
+        }
+    }
+}
+
+fn draw_sprites(frame: &mut Frame, b: &Basis, world: &World, sprites: &Sprites, draws: &[SpriteDraw]) {
+    let mut order: Vec<(usize, f32)> = Vec::with_capacity(draws.len());
+    for (i, s) in draws.iter().enumerate() {
+        let dx = s.x - b.eye[0];
+        let dy = s.y - b.eye[1];
+        let depth = dx * b.fwd[0] + dy * b.fwd[1];
+        if depth > 0.2 {
+            order.push((i, depth));
+        }
+    }
+    order.sort_by(|a, c| c.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+    let fc = [red(FOG_COLOR) as f32 / 255.0, green(FOG_COLOR) as f32 / 255.0, blue(FOG_COLOR) as f32 / 255.0];
+    for (si, _) in order {
+        let s = &draws[si];
+        let art = sprites.get(s.spr);
+        let ground = scene::surface_z(world, s.x, s.y) + s.z;
+        let (sx, sy_b, depth) = match project_basis(b, s.x, s.y, ground) {
+            Some(v) => v,
+            None => continue,
+        };
+        let (_, sy_t, _) = match project_basis(b, s.x, s.y, ground + s.h) {
+            Some(v) => v,
+            None => continue,
+        };
+        let hp = sy_b - sy_t;
+        if hp <= 0.5 {
+            continue;
+        }
+        let wp = s.w * b.focal / depth;
+        if wp <= 0.5 {
+            continue;
+        }
+        let left = sx - wp * 0.5;
+        let x0 = left.floor().max(0.0) as i32;
+        let x1 = (left + wp).ceil().min((frame.w - 1) as f32) as i32;
+        let y0 = sy_t.floor().max(0.0) as i32;
+        let y1 = sy_b.ceil().min((frame.h - 1) as f32) as i32;
+        if x0 > x1 || y0 > y1 {
+            continue;
+        }
+        // Ground contact shadow, depth-tested against the scene.
+        let sh_rx = (wp * 0.38).max(2.0);
+        let sh_ry = (sh_rx * 0.30).max(1.0);
+        let scx = sx;
+        let scy = sy_b - 1.0;
+        for py in (scy - sh_ry).floor().max(0.0) as i32..=(scy + sh_ry).ceil().min((frame.h - 1) as f32) as i32 {
+            for px in (scx - sh_rx).floor().max(0.0) as i32..=(scx + sh_rx).ceil().min((frame.w - 1) as f32) as i32 {
+                let dx = (px as f32 + 0.5 - scx) / sh_rx;
+                let dy = (py as f32 + 0.5 - scy) / sh_ry;
+                let d2 = dx * dx + dy * dy;
+                if d2 < 1.0 {
+                    let idx = py as usize * frame.w + px as usize;
+                    if depth < frame.z[idx] + 0.35 {
+                        let a = (1.0 - d2).powf(1.6) * 0.46 * s.alpha;
+                        frame.col[idx] = blend_col(frame.col[idx], rgb(5, 9, 12), a);
+                    }
+                }
+            }
+        }
+        let aw = art.w as f32;
+        let ah = art.h as f32;
+        let fog = (1.0 - (-(depth - 8.0).max(0.0) * 0.026).exp()).clamp(0.0, 0.84);
+        let light = [1.02, 0.93, 0.82];
+        let lamp = lamp_warmth(s.x, s.y, ground + s.h * 0.5);
+        for px in x0..=x1 {
+            let u = (((px as f32 + 0.5 - left) / wp) * aw) as i32;
+            if u < 0 || u >= art.w as i32 {
+                continue;
+            }
+            for py in y0..=y1 {
+                let v = (((py as f32 + 0.5 - sy_t) / hp) * ah) as i32;
+                if v < 0 || v >= art.h as i32 {
+                    continue;
+                }
+                let idx = py as usize * frame.w + px as usize;
+                if depth >= frame.z[idx] + 0.25 {
+                    continue;
+                }
+                let p = art.px[v as usize * art.w + u as usize];
+                let a = alpha(p) as f32 / 255.0;
+                if a <= 0.01 {
+                    continue;
+                }
+                let mut r = red(p) as f32 / 255.0 * light[0];
+                let mut g = green(p) as f32 / 255.0 * light[1];
+                let mut bl = blue(p) as f32 / 255.0 * light[2];
+                if s.flash > 0.001 {
+                    let f = s.flash.clamp(0.0, 1.0) * 0.72;
+                    r += (1.0 - r) * f;
+                    g += (0.95 - g) * f;
+                    bl += (0.82 - bl) * f;
+                }
+                r += lamp * 0.26;
+                g += lamp * 0.15;
+                bl += lamp * 0.06;
+                r += (fc[0] - r) * fog;
+                g += (fc[1] - g) * fog;
+                bl += (fc[2] - bl) * fog;
+                let src = rgb(
+                    (r.clamp(0.0, 1.0) * 255.0) as u8,
+                    (g.clamp(0.0, 1.0) * 255.0) as u8,
+                    (bl.clamp(0.0, 1.0) * 255.0) as u8,
+                );
+                frame.col[idx] = blend_col(frame.col[idx], src, a * s.alpha);
+            }
+        }
+    }
+}
+
+fn lamp_warmth(x: f32, y: f32, z: f32) -> f32 {
+    let sites = [(11.0f32, 33.5f32), (24.5, 30.5), (38.5, 13.0), (10.5, 41.0)];
+    let mut k = 0.0;
+    for (sx, sy) in sites {
+        let dx = x - sx;
+        let dy = y - sy;
+        let d = (dx * dx + dy * dy + (z - 1.8).powi(2)).sqrt();
+        if d < 7.0 {
+            let t = 1.0 - d / 7.0;
+            k = k.max(t * t);
+        }
+    }
+    k
+}
+
+fn bloom(frame: &mut Frame) {
+    let bw = frame.w / 4;
+    let bh = frame.h / 4;
+    if bw == 0 || bh == 0 {
+        return;
+    }
+    let mut bright = vec![[0.0f32; 3]; bw * bh];
+    let mut tmp = vec![[0.0f32; 3]; bw * bh];
+    for by in 0..bh {
+        for bx in 0..bw {
+            let mut acc = [0.0f32; 3];
+            for oy in 0..4 {
+                for ox in 0..4 {
+                    let p = frame.col[(by * 4 + oy) * frame.w + bx * 4 + ox];
+                    let r = red(p) as f32 / 255.0;
+                    let g = green(p) as f32 / 255.0;
+                    let b = blue(p) as f32 / 255.0;
+                    let m = r.max(g).max(b);
+                    if m > 0.72 {
+                        let k = (m - 0.72) / 0.28;
+                        acc[0] += r * k;
+                        acc[1] += g * k;
+                        acc[2] += b * k;
+                    }
+                }
+            }
+            bright[by * bw + bx] = [acc[0] / 16.0, acc[1] / 16.0, acc[2] / 16.0];
+        }
+    }
+    for _ in 0..2 {
+        for y in 0..bh {
+            for x in 0..bw {
+                let mut acc = [0.0f32; 3];
+                for k in -3i32..=3 {
+                    let xx = (x as i32 + k).clamp(0, bw as i32 - 1) as usize;
+                    let s = bright[y * bw + xx];
+                    acc[0] += s[0];
+                    acc[1] += s[1];
+                    acc[2] += s[2];
+                }
+                tmp[y * bw + x] = [acc[0] / 7.0, acc[1] / 7.0, acc[2] / 7.0];
+            }
+        }
+        for y in 0..bh {
+            for x in 0..bw {
+                let mut acc = [0.0f32; 3];
+                for k in -3i32..=3 {
+                    let yy = (y as i32 + k).clamp(0, bh as i32 - 1) as usize;
+                    let s = tmp[yy * bw + x];
+                    acc[0] += s[0];
+                    acc[1] += s[1];
+                    acc[2] += s[2];
+                }
+                bright[y * bw + x] = [acc[0] / 7.0, acc[1] / 7.0, acc[2] / 7.0];
+            }
+        }
+    }
+    for y in 0..frame.h {
+        let by = (y / 4).min(bh - 1);
+        for x in 0..frame.w {
+            let bx = (x / 4).min(bw - 1);
+            let s = bright[by * bw + bx];
+            let idx = y * frame.w + x;
+            frame.col[idx] = add_col(frame.col[idx], s[0] * 0.62, s[1] * 0.54, s[2] * 0.44);
+        }
+    }
+}
+
+#[inline]
+fn bilinear_px(frame: &Frame, x: f32, y: f32) -> [f32; 3] {
+    let x = x.clamp(0.0, (frame.w - 1) as f32);
+    let y = y.clamp(0.0, (frame.h - 1) as f32);
+    let x0 = x.floor() as usize;
+    let y0 = y.floor() as usize;
+    let x1 = (x0 + 1).min(frame.w - 1);
+    let y1 = (y0 + 1).min(frame.h - 1);
+    let tx = x - x0 as f32;
+    let ty = y - y0 as f32;
+    let p00 = frame.col[y0 * frame.w + x0];
+    let p10 = frame.col[y0 * frame.w + x1];
+    let p01 = frame.col[y1 * frame.w + x0];
+    let p11 = frame.col[y1 * frame.w + x1];
+    let r0 = red(p00) as f32 + (red(p10) as f32 - red(p00) as f32) * tx;
+    let r1 = red(p01) as f32 + (red(p11) as f32 - red(p01) as f32) * tx;
+    let g0 = green(p00) as f32 + (green(p10) as f32 - green(p00) as f32) * tx;
+    let g1 = green(p01) as f32 + (green(p11) as f32 - green(p01) as f32) * tx;
+    let b0 = blue(p00) as f32 + (blue(p10) as f32 - blue(p00) as f32) * tx;
+    let b1 = blue(p01) as f32 + (blue(p11) as f32 - blue(p01) as f32) * tx;
+    [
+        (r0 + (r1 - r0) * ty) / 255.0,
+        (g0 + (g1 - g0) * ty) / 255.0,
+        (b0 + (b1 - b0) * ty) / 255.0,
+    ]
+}
+
+fn downsample_grade(frame: &Frame, canvas: &mut Canvas) {
     let w = SCREEN_W;
     let h = SCREEN_H;
     if canvas.w != w || canvas.h != h || canvas.px.len() != w * h {
         *canvas = Canvas::new(w, h);
     }
-    let wf = w as f32;
-    let hf = h as f32;
-    let horizon = horizon_y(cam.look_up);
-    let horizon_i = (horizon.round() as i32).clamp(1, h as i32 - 1) as usize;
-    let (dx, dy) = direction(cam.yaw);
-    let (px, py) = plane_vec(cam.yaw);
-
-    // Precompute one ray per column.
-    let mut rays_x = vec![0.0f32; w];
-    let mut rays_y = vec![0.0f32; w];
-    let mut angles = vec![0.0f32; w];
-    for x in 0..w {
-        let cam_x = 2.0 * (x as f32 + 0.5) / wf - 1.0;
-        rays_x[x] = dx + px * cam_x;
-        rays_y[x] = dy + py * cam_x;
-        angles[x] = cam.yaw + (cam_x * FOV).atan();
-    }
-
-    // ------------------------------------------------------------ base pass
-    // Rows above the horizon: ceiling planes for interior tiles, otherwise sky.
-    for y in 0..horizon_i {
-        let q = (horizon - (y as f32 + 0.5)).max(0.75);
-        let dist = 0.5 * hf / q;
-        let elev = (q / hf).clamp(0.0, 1.0);
-        let fog = ((dist - 4.0) / 26.0).clamp(0.0, 1.0);
-        let row = y * w;
+    let sx = frame.w as f32 / w as f32;
+    let sy = frame.h as f32 / h as f32;
+    let cx = w as f32 * 0.5;
+    let cy = h as f32 * 0.5;
+    let maxd = (cx * cx + cy * cy).sqrt();
+    for y in 0..h {
         for x in 0..w {
-            let wx = cam.x + rays_x[x] * dist;
-            let wy = cam.y + rays_y[x] * dist;
-            let cx = wx.floor() as i32;
-            let cy = wy.floor() as i32;
-            let mut done = false;
-            if let Some(i) = crate::world::cell_index(cx, cy) {
-                let f = world.floors[i];
-                if f == FLOOR_TILE || f == FLOOR_METAL {
-                    let ct = tex.ceiling(f == FLOOR_METAL);
-                    let tx = ((wx * TEX as f32) as i32) & 63;
-                    let ty = ((wy * TEX as f32) as i32) & 63;
-                    let c = ct.px[ty as usize * TEX + tx as usize] & 0x00FF_FFFF;
-                    let lit = shade(0xFF00_0000 | c, 0.86);
-                    let col = mix(lit, FOG_COLOR, fog * 0.8);
-                    canvas.px[row + x] = 0xFF00_0000 | (col & 0x00FF_FFFF);
-                    done = true;
-                }
+            let fx = (x as f32 + 0.5) * sx - 0.5;
+            let fy = (y as f32 + 0.5) * sy - 0.5;
+            let mut acc = [0.0f32; 3];
+            for (ox, oy) in [(-0.375f32, -0.375f32), (0.375, -0.375), (-0.375, 0.375), (0.375, 0.375)] {
+                let s = bilinear_px(frame, fx + ox * sx, fy + oy * sy);
+                acc[0] += s[0];
+                acc[1] += s[1];
+                acc[2] += s[2];
             }
-            if !done {
-                let base = sky_color(angles[x], elev);
-                // Bring the local horizon toward the fog colour so far water blends in.
-                let col = mix(base, FOG_COLOR, fog * 0.55 * (1.0 - elev).clamp(0.0, 1.0));
-                canvas.px[row + x] = 0xFF00_0000 | (col & 0x00FF_FFFF);
-            }
+            let mut r = acc[0] * 0.25;
+            let mut g = acc[1] * 0.25;
+            let mut b = acc[2] * 0.25;
+            let luma = r * 0.2126 + g * 0.7152 + b * 0.0722;
+            let contrast = 1.075;
+            r = (r - 0.5) * contrast + 0.5;
+            g = (g - 0.5) * contrast + 0.5;
+            b = (b - 0.5) * contrast + 0.5;
+            let warm = (luma * 1.2).clamp(0.0, 1.0);
+            let cool = 1.0 - warm;
+            r += warm * 0.035 - cool * 0.020;
+            g += warm * 0.012 + cool * 0.006;
+            b -= warm * 0.028 - cool * 0.028;
+            let dx = x as f32 + 0.5 - cx;
+            let dy = y as f32 + 0.5 - cy;
+            let d = (dx * dx + dy * dy).sqrt() / maxd;
+            let vig = 1.0 - 0.14 * (d * d);
+            r *= vig;
+            g *= vig;
+            b *= vig;
+            canvas.px[y * w + x] = rgb(
+                (r.clamp(0.0, 1.0) * 255.0) as u8,
+                (g.clamp(0.0, 1.0) * 255.0) as u8,
+                (b.clamp(0.0, 1.0) * 255.0) as u8,
+            );
         }
     }
-    // Rows below the horizon: cast floor.
-    for y in horizon_i..h {
-        let p = ((y as f32 + 0.5) - horizon).max(0.75);
-        let dist = 0.5 * hf / p;
-        let fog = ((dist - 3.0) / 24.0).clamp(0.0, 1.0);
-        let light = (1.04 - dist * 0.02).clamp(0.64, 1.0);
-        let row = y * w;
-        let water_tex = tex.floor(FLOOR_WATER);
-        for x in 0..w {
-            let wx = cam.x + rays_x[x] * dist;
-            let wy = cam.y + rays_y[x] * dist;
-            let cx = wx.floor() as i32;
-            let cy = wy.floor() as i32;
-            let mut col;
-            match crate::world::cell_index(cx, cy) {
-                Some(i) if world.floors[i] != FLOOR_WATER => {
-                    let f = world.floors[i];
-                    let ft = tex.floor(f);
-                    let tx = (((wx * TEX as f32) as i32) & 63) as usize;
-                    let ty = (((wy * TEX as f32) as i32) & 63) as usize;
-                    let c = ft.px[ty * TEX + tx] & 0x00FF_FFFF;
-                    col = shade(0xFF00_0000 | c, light);
-                }
-                _ => {
-                    // Animated sea. The texture is gently scrolled and warped so
-                    // the swell moves even while the player stands still.
-                    let u = wx * 36.0 + time * 3.2 + (wy * 5.0 + time * 0.6).sin() * 2.2;
-                    let v = wy * 36.0 + time * 2.0 + (wx * 4.0 - time * 0.5).sin() * 1.8;
-                    let tx = (u as i32) & 63;
-                    let ty = (v as i32) & 63;
-                    let c = water_tex.px[ty as usize * TEX + tx as usize] & 0x00FF_FFFF;
-                    col = shade(0xFF00_0000 | c, light.min(0.94));
-                }
-            }
-            col = mix(col, FOG_COLOR, fog);
-            canvas.px[row + x] = 0xFF00_0000 | (col & 0x00FF_FFFF);
-        }
-    }
+}
 
-    // ------------------------------------------------------------ wall pass
-    let mut zbuf = vec![f32::INFINITY; w];
-    for x in 0..w {
-        let ray_x = rays_x[x];
-        let ray_y = rays_y[x];
-        let mut map_x = cam.x.floor() as i32;
-        let mut map_y = cam.y.floor() as i32;
-        let delta_x = if ray_x.abs() < 1e-6 { 1e30 } else { (1.0 / ray_x).abs() };
-        let delta_y = if ray_y.abs() < 1e-6 { 1e30 } else { (1.0 / ray_y).abs() };
-        let step_x: i32;
-        let mut side_dist_x: f32;
-        if ray_x < 0.0 {
-            step_x = -1;
-            side_dist_x = (cam.x - map_x as f32) * delta_x;
-        } else {
-            step_x = 1;
-            side_dist_x = (map_x as f32 + 1.0 - cam.x) * delta_x;
-        }
-        let step_y: i32;
-        let mut side_dist_y: f32;
-        if ray_y < 0.0 {
-            step_y = -1;
-            side_dist_y = (cam.y - map_y as f32) * delta_y;
-        } else {
-            step_y = 1;
-            side_dist_y = (map_y as f32 + 1.0 - cam.y) * delta_y;
-        }
-        let mut hit = false;
-        let mut side = 0i32;
-        let mut wall_id = 0u8;
-        let mut steps = 0;
-        while steps < 128 {
-            if side_dist_x < side_dist_y {
-                side_dist_x += delta_x;
-                map_x += step_x;
-                side = 0;
-            } else {
-                side_dist_y += delta_y;
-                map_y += step_y;
-                side = 1;
-            }
-            if map_x < -2 || map_y < -2 || map_x > crate::world::MAP_W as i32 + 2 || map_y > crate::world::MAP_H as i32 + 2 {
-                break;
-            }
-            let wid = world.wall_at(map_x, map_y);
-            if wid != 0 {
-                wall_id = wid;
-                hit = true;
-                break;
-            }
-            steps += 1;
-        }
-        if !hit {
-            continue;
-        }
-        let perp = if side == 0 { side_dist_x - delta_x } else { side_dist_y - delta_y };
-        if perp <= 0.02 || perp > 80.0 {
-            continue;
-        }
-        let line_h = hf / perp;
-        let draw_start = horizon - line_h * 0.5;
-        let draw_end = horizon + line_h * 0.5;
-        let y0 = draw_start.floor().max(0.0) as i32;
-        let y1 = draw_end.ceil().min(hf) as i32;
-        if y0 >= y1 {
-            zbuf[x] = perp;
-            continue;
-        }
-        let mut wall_x = if side == 0 {
-            cam.y + perp * ray_y
-        } else {
-            cam.x + perp * ray_x
-        };
-        wall_x -= wall_x.floor();
-        let mut tex_x = (wall_x * TEX as f32) as i32;
-        if side == 0 && ray_x > 0.0 {
-            tex_x = TEX as i32 - 1 - tex_x;
-        }
-        if side == 1 && ray_y < 0.0 {
-            tex_x = TEX as i32 - 1 - tex_x;
-        }
-        let tex_x = tex_x.clamp(0, TEX as i32 - 1) as usize;
-        let wt = tex.wall(wall_id);
-        let step = TEX as f32 / line_h;
-        let mut tex_pos = (y0 as f32 - draw_start) * step;
-        let side_mul = if side == 1 { 0.76 } else { 1.0 };
-        let fog = ((perp - 2.0) / 26.0).clamp(0.0, 1.0);
-        let light = (1.06 - perp * 0.022).clamp(0.62, 1.0) * side_mul;
-        for y in y0..y1 {
-            let ty = ((tex_pos as i32) & 63) as usize;
-            let c = wt.px[ty * TEX + tex_x] & 0x00FF_FFFF;
-            let lit = shade(0xFF00_0000 | c, light);
-            let col = mix(lit, FOG_COLOR, fog);
-            canvas.px[y as usize * w + x] = 0xFF00_0000 | (col & 0x00FF_FFFF);
-            tex_pos += step;
-        }
-        zbuf[x] = perp;
+/// Renders the full 3D view into `canvas`.
+pub fn render_scene(
+    canvas: &mut Canvas,
+    world: &World,
+    scene: &Scene,
+    sprites: &Sprites,
+    cam: &CameraView,
+    statics: &[SpriteDraw],
+    time: f32,
+) {
+    let b = basis_for(cam, world, RW as f32, RH as f32);
+    let mut frame = Frame::new(RW, RH);
+    fill_sky(&mut frame, &b, time);
+    let sun = scene::sun_vector();
+    let sun_view = to_view(
+        &b,
+        [b.eye[0] + sun[0] * 100.0, b.eye[1] + sun[1] * 100.0, b.eye[2] + sun[2] * 100.0],
+        [0.0, 0.0],
+        [1.0, 1.0, 1.0],
+    );
+    let sun_sx = if sun_view.z > 0.5 { Some(b.cx + b.focal * sun_view.x / sun_view.z) } else { None };
+    for tri in &scene.tris {
+        draw_triangle(&mut frame, &b, scene, tri, time, sun_sx);
     }
-
-    // ------------------------------------------------------------ sprite pass
-    let det = px * dy - dx * py;
-    if det.abs() < 1e-6 {
-        return;
-    }
-    let inv_det = 1.0 / det;
-    let mut order: Vec<(usize, f32, f32, f32, f32, f32, f32)> = Vec::with_capacity(statics.len());
-    for (i, s) in statics.iter().enumerate() {
-        let rx = s.x - cam.x;
-        let ry = s.y - cam.y;
-        let t_x = inv_det * (dy * rx - dx * ry);
-        let t_y = inv_det * (-py * rx + px * ry);
-        if t_y <= 0.12 {
-            continue;
-        }
-        let sx = wf * 0.5 * (1.0 + t_x / t_y);
-        let hp = s.h * hf / t_y;
-        let wp = s.w * hf / t_y;
-        let floor_screen = horizon + 0.5 * hf / t_y;
-        let bottom = floor_screen - s.z * hf / t_y;
-        let top = bottom - hp;
-        let left = sx - wp * 0.5;
-        if sx + wp * 0.5 < 0.0 || sx - wp * 0.5 > wf || bottom < 0.0 || top > hf {
-            continue;
-        }
-        order.push((i, t_y, left, wp, top, hp, bottom - top));
-    }
-    // Draw far to near.
-    order.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
-    for (idx, depth, left, wp, top, hp, _vis_h) in order {
-        let s = &statics[idx];
-        let art = sprites.get(s.spr);
-        let aw = art.w as f32;
-        let ah = art.h as f32;
-        let x0 = left.floor().max(0.0) as i32;
-        let x1 = (left + wp).ceil().min(wf) as i32;
-        let y0 = top.floor().max(0.0) as i32;
-        let y1 = (top + hp).ceil().min(hf) as i32;
-        if x0 >= x1 || y0 >= y1 || wp < 0.35 || hp < 0.35 {
-            continue;
-        }
-        let fog = ((depth - 4.0) / 30.0).clamp(0.0, 0.84);
-        let light = (1.08 - depth * 0.018).clamp(0.72, 1.0);
-        for x in x0..x1 {
-            if depth >= zbuf[x as usize] {
-                continue;
-            }
-            let u = (((x as f32 + 0.5 - left) / wp) * aw) as i32;
-            if u < 0 || u >= art.w as i32 {
-                continue;
-            }
-            for y in y0..y1 {
-                let v = (((y as f32 + 0.5 - top) / hp) * ah) as i32;
-                if v < 0 || v >= art.h as i32 {
-                    continue;
-                }
-                let p = art.px[v as usize * art.w + u as usize];
-                let a = p >> 24;
-                if a == 0 {
-                    continue;
-                }
-                let mut col = 0xFF00_0000 | (p & 0x00FF_FFFF);
-                if s.flash > 0.001 {
-                    col = mix(col, rgb(255, 244, 218), s.flash.clamp(0.0, 1.0) * 0.72);
-                }
-                col = shade(col, light);
-                col = mix(col, FOG_COLOR, fog);
-                let out_a = ((a as f32 * s.alpha.clamp(0.0, 1.0)) as u32).min(255) as u8;
-                if out_a >= 252 {
-                    canvas.px[y as usize * w + x as usize] = 0xFF00_0000 | (col & 0x00FF_FFFF);
-                } else if out_a > 0 {
-                    canvas.blend(x, y, with_alpha(col, out_a));
-                }
-            }
-        }
-    }
+    draw_shadow_decals(&mut frame, &b, scene);
+    draw_sprites(&mut frame, &b, world, sprites, statics);
+    draw_glows(&mut frame, &b, scene);
+    bloom(&mut frame);
+    downsample_grade(&frame, canvas);
 }
