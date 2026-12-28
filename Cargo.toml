@@ -1,0 +1,20 @@
+[package]
+name = "wasteland-keys"
+version = "0.1.0"
+edition = "2021"
+description = "Wasteland Keys - a Fallout-inspired first-person vertical slice set in a post-apocalyptic Florida Keys."
+license = "MIT"
+
+[[bin]]
+name = "wasteland-keys"
+path = "src/main.rs"
+
+[dependencies]
+macroquad = "0.4"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+codegen-units = 1
+panic = "abort"
