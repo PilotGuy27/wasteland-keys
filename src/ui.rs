@@ -203,28 +203,30 @@ pub fn render(game: &mut Game) {
 fn draw_title(c: &mut Canvas, _game: &Game, sel: usize) {
     c.rect(0, 0, 640, 360, rgba(4, 9, 14, 54));
     // Title block.
-    c.rect(14, 22, 436, 150, rgba(5, 13, 17, 166));
+    c.rect(14, 22, 420, 150, rgba(5, 13, 17, 166));
     c.rect(14, 22, 3, 150, AMBER);
-    c.rect(14, 22, 436, 1, with_alpha(AMBER, 120));
+    c.rect(14, 22, 420, 1, with_alpha(AMBER, 120));
     c.text(30, 32, "A FALLOUT-INSPIRED VERTICAL SLICE", SEAFOAM, 1);
-    c.text_right(436, 32, "PELICAN CAY * 2287", MUTED, 1);
+    c.text_right(420, 32, "PELICAN CAY * 2287", MUTED, 1);
     c.text_shadow(30, 48, "WASTELAND", GOLD, rgb(58, 26, 16), 4);
     c.text_shadow(30, 82, "KEYS", AMBER, rgb(58, 26, 16), 6);
     // Retro sun / radio emblem next to the title.
-    c.ring(372.0, 92.0, 31.0, 28.0, with_alpha(AMBER, 210));
-    c.ring(372.0, 92.0, 18.0, 16.5, with_alpha(SEAFOAM, 170));
+    let ex = 360.0f32;
+    let ey = 92.0f32;
+    c.ring(ex, ey, 31.0, 28.0, with_alpha(AMBER, 210));
+    c.ring(ex, ey, 18.0, 16.5, with_alpha(SEAFOAM, 170));
     for i in 0..8 {
         let a = i as f32 * std::f32::consts::FRAC_PI_4 + 0.2;
         c.line(
-            (372.0 + a.cos() * 20.0) as i32,
-            (92.0 + a.sin() * 20.0) as i32,
-            (372.0 + a.cos() * 26.0) as i32,
-            (92.0 + a.sin() * 26.0) as i32,
+            (ex + a.cos() * 20.0) as i32,
+            (ey + a.sin() * 20.0) as i32,
+            (ex + a.cos() * 26.0) as i32,
+            (ey + a.sin() * 26.0) as i32,
             AMBER,
         );
     }
-    c.rect(356, 91, 32, 2, AMBER);
-    c.line(372, 72, 372, 112, with_alpha(SEAFOAM, 160));
+    c.rect((ex - 16.0) as i32, (ey - 1.0) as i32, 32, 2, AMBER);
+    c.line(ex as i32, (ey - 20.0) as i32, ex as i32, (ey + 20.0) as i32, with_alpha(SEAFOAM, 160));
     c.text(30, 130, "\"THE MAINLAND FORGOT US. THE TIDE NEVER DID.\"", SEAFOAM, 1);
     c.text(30, 146, "FLORIDA KEYS * POST-APOCALYPTIC ACTION RPG * RUST", MUTED, 1);
     c.text(30, 158, "FEATURING THE ORIGINAL PELICAN-PAD 3000", DIM_AMBER, 1);
@@ -520,7 +522,7 @@ fn draw_toasts(c: &mut Canvas, game: &Game) {
     // clear of the tracked-objective panel on the left.
     let mut y = 60;
     for t in game.toasts.iter().rev().take(4) {
-        let a = (t.ttl / 0.5).clamp(0.0, 1.0).min((t.total - t.ttl) / 0.15 + 0.2).clamp(0.0, 1.0);
+        let a = (t.ttl / 0.5).clamp(0.0, 1.0);
         let w = cw(&t.text, 1) + 18;
         let x = 630 - w;
         c.rect(x, y, w, 15, rgba(5, 12, 15, (200.0 * a) as u8));

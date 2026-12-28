@@ -12,7 +12,7 @@ use crate::textures::{
 pub const MAP_W: usize = 48;
 pub const MAP_H: usize = 48;
 
-pub const PLAYER_SPAWN: (f32, f32) = (10.5, 38.6);
+pub const PLAYER_SPAWN: (f32, f32) = (10.5, 37.4);
 pub const PLAYER_START_YAW: f32 = -std::f32::consts::FRAC_PI_2;
 
 #[derive(Clone)]
@@ -242,7 +242,7 @@ impl World {
         let mut statics: Vec<StaticSprite> = Vec::new();
         // Signs.
         statics.push(StaticSprite { spr: Spr::SignPelican, x: 11.5, y: 32.07, w: 1.86, h: 0.82, z: 0.66 });
-        statics.push(StaticSprite { spr: Spr::SignMotel, x: 25.5, y: 31.08, w: 1.76, h: 0.83, z: 0.44 });
+        statics.push(StaticSprite { spr: Spr::SignMotel, x: 25.5, y: 31.18, w: 1.76, h: 0.83, z: 0.44 });
         statics.push(StaticSprite { spr: Spr::SignRelay, x: 38.5, y: 15.07, w: 2.04, h: 0.50, z: 0.52 });
         // Radio tower behind the relay, the distant causeway, the wrecked shrimp boat.
         statics.push(StaticSprite { spr: Spr::RadioTower, x: 39.2, y: 7.4, w: 2.4, h: 8.2, z: 0.0 });
