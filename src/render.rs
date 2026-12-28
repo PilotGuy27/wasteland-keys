@@ -282,7 +282,7 @@ fn project_view(b: &Basis, v: &CV) -> SV {
 
 #[inline]
 fn edge(ax: f32, ay: f32, bx: f32, by: f32, px: f32, py: f32) -> f32 {
-    (px - ax) * (by - ay) - (py - ay) * (bx - ax)
+    (bx - ax) * (py - ay) - (by - ay) * (px - ax)
 }
 
 fn sample_tex(tex: &Canvas, u: f32, v: f32, cutout: bool) -> Option<[f32; 3]> {

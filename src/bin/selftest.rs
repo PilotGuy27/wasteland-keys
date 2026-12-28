@@ -144,6 +144,10 @@ fn logic_tests(checks: &mut Checks) {
     // ---------------------------------------------------------- map checks
     let probe = Game::new();
     let world = &probe.world;
+    checks.check(probe.scene.tris.len() > 4000, "3D scene: procedural world has a substantial triangle mesh");
+    checks.check(probe.scene.texs.len() > 20, "3D scene: material and texture bank is populated");
+    checks.check(probe.scene.shadows.len() > 20, "3D scene: contact and sun shadows are generated");
+    checks.check(probe.scene.glows.len() >= 10, "3D scene: lamps, buoys and signs emit glow points");
     let spawn_cell = (
         wasteland_keys::world::PLAYER_SPAWN.0.floor() as i32,
         wasteland_keys::world::PLAYER_SPAWN.1.floor() as i32,

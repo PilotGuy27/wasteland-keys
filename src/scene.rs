@@ -1382,7 +1382,8 @@ impl<'a> Builder<'a> {
         let sign_motel = self.bank.mats.sign_motel;
         let sign_relay = self.bank.mats.sign_relay;
         let mut palm_i = 0u32;
-        for s in &self.world.statics {
+        let statics = self.world.statics.clone();
+        for s in &statics {
             match s.spr {
                 Spr::Palm0 | Spr::Palm1 | Spr::Palm2 => {
                     let v = match s.spr {
