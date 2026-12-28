@@ -185,6 +185,10 @@ fn logic_tests(checks: &mut Checks) {
     checks.check(g.stage == Stage::TalkToMama, "quest starts at TalkToMama");
 
     // Talk to Mama: greeting -> pitch -> Speech check -> accept.
+    g.px = 11.8;
+    g.py = 36.9;
+    g.yaw = (32.62f32 - 36.9).atan2(11.0 - 11.8);
+    checks.check(g.prompt_text() == Some("TALK TO MAMA MARLIN"), "prompt priority prefers the NPC the player is facing");
     g.px = 11.0;
     g.py = 34.2;
     g.yaw = -std::f32::consts::FRAC_PI_2;
@@ -380,6 +384,20 @@ fn screenshots(dir: &PathBuf) {
     g.toast("NEW OBJECTIVE: TALK TO MAMA MARLIN", wasteland_keys::canvas::AMBER);
     shot(&mut g, dir, "03_arrival.bmp");
 
+    // 3b. Sunset over the Gulf, the broken causeway and the open water.
+    let mut g = Game::new();
+    g.mode = Mode::Playing;
+    g.px = 7.4;
+    g.py = 23.2;
+    g.yaw = -2.02;
+    g.look_up = 0.045;
+    g.time = 8.0;
+    g.hp = 100.0;
+    g.ap = 10.0;
+    g.zone = "PELICAN CAY".to_string();
+    g.area_banner = None;
+    shot(&mut g, dir, "03b_sunset_causeway.bmp");
+
     // 4. Salty Pelican with Mama and prompt.
     let mut g = Game::new();
     setup_midgame_visual(&mut g);
@@ -389,10 +407,10 @@ fn screenshots(dir: &PathBuf) {
     g.knows_manifest = false;
     g.kills = 0;
     g.shots = 0;
-    g.px = 11.0;
-    g.py = 37.0;
-    g.yaw = -std::f32::consts::FRAC_PI_2;
-    g.look_up = -0.02;
+    g.px = 11.8;
+    g.py = 36.9;
+    g.yaw = (32.62f32 - 36.9).atan2(11.0 - 11.8);
+    g.look_up = -0.03;
     g.zone = "SALTY PELICAN".to_string();
     g.toasts.clear();
     shot(&mut g, dir, "04_salty_pelican.bmp");
@@ -499,8 +517,9 @@ fn screenshots(dir: &PathBuf) {
     g.tube = false;
     g.tube_installed = true;
     g.px = 38.5;
-    g.py = 12.6;
+    g.py = 12.8;
     g.yaw = -std::f32::consts::FRAC_PI_2;
+    g.look_up = -0.17;
     g.zone = "SUGARLOAF RELAY".to_string();
     g.toasts.clear();
     shot(&mut g, dir, "16_relay_interior.bmp");

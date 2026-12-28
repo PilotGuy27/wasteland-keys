@@ -319,8 +319,8 @@ impl World {
             InteractDef {
                 kind: InteractKind::Container(0),
                 spr: Spr::Cooler,
-                x: 8.8,
-                y: 36.45,
+                x: 8.2,
+                y: 36.7,
                 w: 0.74,
                 h: 0.55,
                 z: 0.0,
@@ -342,8 +342,8 @@ impl World {
                 x: 38.5,
                 y: 10.34,
                 w: 0.68,
-                h: 0.90,
-                z: 0.0,
+                h: 0.86,
+                z: 0.70,
                 prompt: "USE SUGARLOAF TERMINAL",
             },
             InteractDef {

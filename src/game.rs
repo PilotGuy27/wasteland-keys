@@ -1016,14 +1016,19 @@ impl Game {
             if dist > 4.8 {
                 continue;
             }
-            if dist > 0.85 {
-                let dot = (dx * fx + dy * fy) / dist;
-                if dot < 0.12 {
+            let dot = if dist > 0.85 {
+                let d = (dx * fx + dy * fy) / dist;
+                if d < 0.12 {
                     continue;
                 }
-            }
-            if best.map(|(_, d)| dist < d).unwrap_or(true) {
-                best = Some((i, dist));
+                d
+            } else {
+                1.0
+            };
+            // Prefer what the player is looking at, not merely the nearest thing.
+            let score = dist + (1.0 - dot.max(0.0)) * 3.6;
+            if best.map(|(_, s)| score < s).unwrap_or(true) {
+                best = Some((i, score));
             }
         }
         best.map(|(i, _)| i)

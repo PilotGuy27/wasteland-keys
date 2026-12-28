@@ -873,8 +873,9 @@ impl<'a> Builder<'a> {
             wood_d,
             [0.9, 0.84, 0.76],
         );
-        // Corner posts and crossbeam.
-        for px in [7.12, 11.0, 14.88] {
+        // Corner posts and crossbeam. The middle of the bar is left open so
+        // Mama Marlin and the counter read clearly from the pier.
+        for px in [7.12, 14.88] {
             self.box3(px, by1 - 0.12, 0.34, front_z - 0.08, 0.16, 0.16, 0.0, wood_d, [0.86, 0.82, 0.78]);
             self.shadow_ellipse(px, by1 - 0.1, 0.36, 0.22, 0.22, 0.35);
         }
@@ -946,6 +947,30 @@ impl<'a> Builder<'a> {
         let red = self.bank.mats.red;
         self.box3(37.45, 10.3, 7.9, 8.05, 0.12, 0.12, 0.0, red, [1.0, 0.35, 0.28]);
         self.glows.push(Glow { x: 37.45, y: 10.3, z: 8.0, radius: 0.75, color: rgb(255, 82, 64), strength: 0.42 });
+
+        // ---- Relay interior: operator console, equipment racks and conduit.
+        let console = self.bank.mats.steel_dark;
+        let panel = self.bank.mats.steel;
+        let glass = self.bank.mats.glass;
+        let teal = self.bank.mats.neon_teal;
+        // Desk that carries the terminal sprite (its z is set in world.rs).
+        self.box3(38.5, 10.56, 0.18, 0.84, 1.42, 0.54, 0.0, console, [0.86, 0.90, 0.92]);
+        self.box3(38.5, 10.40, 0.84, 0.92, 1.56, 0.72, 0.0, panel, [0.90, 0.94, 0.94]);
+        self.box3(38.5, 10.28, 0.92, 0.99, 0.86, 0.18, 0.0, console, [0.84, 0.88, 0.90]);
+        // Equipment racks against the back wall either side of the operator.
+        for rx in [37.05f32, 39.95] {
+            self.box3(rx, 10.42, 0.18, 2.05, 0.68, 0.48, 0.0, console, [0.82, 0.88, 0.90]);
+            self.box3(rx, 10.16, 1.20, 1.72, 0.50, 0.04, 0.0, glass, [0.60, 0.86, 0.80]);
+            for k in 0..4 {
+                let z = 0.42 + k as f32 * 0.16;
+                self.box3(rx - 0.16, 10.15, z, z + 0.035, 0.14, 0.02, 0.0, teal, [0.90, 1.5, 1.3]);
+            }
+        }
+        // Conduit runs across the ceiling and down the west wall.
+        for (zz, yy) in [(2.78f32, 10.25f32), (2.78, 13.2)] {
+            self.tube([37.0, yy, zz], [40.4, yy, zz], 0.035, 0.035, 4, rust, [0.82, 0.78, 0.74]);
+        }
+        self.tube([36.25, 10.2, 1.05], [36.25, 10.2, 2.78], 0.035, 0.035, 4, rust, [0.76, 0.74, 0.72]);
     }
 }
 
